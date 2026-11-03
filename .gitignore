@@ -4,9 +4,6 @@ node_modules/
 .data/
 dist/
 /design/
-/test/
-/tests/
-/scripts/
 /FRONTEND.md
 /design-qa.md
 .env

@@ -11,6 +11,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "locales:check": "node scripts/check-locales.mjs",
     "dev": "nuxt dev --host 0.0.0.0 --dotenv .env.development",
     "build": "nuxt build --dotenv .env.production",
     "generate": "nuxt generate --dotenv .env.production",
