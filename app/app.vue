@@ -1,10 +1,40 @@
 <script setup>
-import { en, es, pt_br, ja, ko, vi, id, zh_cn, zh_tw as zhHant } from '@nuxt/ui/locale'
+import {
+  en, es, pt_br, ja, ko, vi, id, zh_cn, zh_tw as zhHant,
+  ar, bn, de, fr, hi, it, nl, ru, th, tr,
+} from '@nuxt/ui/locale'
 
-const { locale } = useI18n()
-const uiLocales = { en, es, ja, ko, vi, id, 'pt-BR': pt_br, 'zh-CN': zh_cn, 'zh-Hant': { ...zhHant, code: 'zh-Hant' } }
+const { locale, locales } = useI18n()
+// Keys must match app/config/locales.js exactly; a missing key falls back to English.
+const uiLocales = {
+  en,
+  'zh-CN': zh_cn,
+  'zh-Hant': { ...zhHant, code: 'zh-Hant' },
+  ja,
+  ko,
+  vi,
+  id,
+  th,
+  hi,
+  bn,
+  ar,
+  es,
+  'pt-BR': pt_br,
+  fr,
+  de,
+  it,
+  nl,
+  ru,
+  tr,
+}
 const uiLocale = computed(() => uiLocales[locale.value] || en)
 const localeHead = useLocaleHead({ seo: true })
+// @nuxtjs/i18n also emits a base-language alias for every code that carries a
+// region or script subtag (`zh-CN` -> `zh`, `pt-BR` -> `pt`) pointing at the same
+// URL. That is exactly the short/long mismatch we want to avoid, so keep only the
+// canonical codes from app/config/locales.js (plus `x-default`).
+const canonicalHreflang = new Set([...locales.value.map(item => item.code), 'x-default'])
+const localeLinks = computed(() => (localeHead.value.link || []).filter(link => !link.hreflang || canonicalHreflang.has(link.hreflang)))
 const colorMode = useColorMode()
 colorMode.preference = 'dark'
 const mobileNotifications = ref(false)
@@ -19,7 +49,7 @@ onMounted(() => {
 onBeforeUnmount(() => stopNotificationViewport())
 useHead(() => ({
   htmlAttrs: { ...localeHead.value.htmlAttrs },
-  link: localeHead.value.link,
+  link: localeLinks.value,
   meta: localeHead.value.meta,
 }))
 useSeoMeta({ ogSiteName: 'Pact Lock', ogType: 'website', themeColor: '#0c1110' })
