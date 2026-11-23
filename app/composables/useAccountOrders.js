@@ -1,5 +1,5 @@
 import { loadIndex, clearIndex, indexedOrders, scanOrders, setScanStart } from '~/contracts/indexer.js'
-import { readRecord, writeRecord, deleteRecords, namespace, storageIsVolatile } from '~/contracts/storage.js'
+import { readRecord, writeRecord, deleteRecord, deleteRecords, namespace, orderSnapshotKey, storageIsVolatile } from '~/contracts/storage.js'
 import { decodeError } from '~/contracts/errors.js'
 import { appError } from '~/contracts/errors.js'
 import { allFundsClaimed } from '~/contracts/presentation.js'
@@ -15,6 +15,10 @@ export function useAccountOrders(access, { batch = false } = {}) {
   let visibleTimer, visibleRun = 0, activeVisibleKey = null
   const orders = computed(() => store.index ? batch ? batchRecords(store.index, access.wallet.address.value) : indexedOrders(store.index) : [])
   const scope = () => batch ? batchScope(access.network.value, access.wallet.address.value) : namespace(access.network.value, access.wallet.address.value)
+  const sharedKey = id => {
+    const [entityKind, recordId] = batch ? id.split(':') : ['', id]
+    return orderSnapshotKey(access.network.value, recordId, batch ? 'batch' : 'single', entityKind)
+  }
   function pause() { scanRun++; controller?.abort(); store.syncing = false; if (store.phase === 'scanning') store.phase = 'paused' }
   async function sync() {
     if (!access.ready.value || !store.index || store.syncing || store.settingRange) return
@@ -53,6 +57,7 @@ export function useAccountOrders(access, { batch = false } = {}) {
       if (request !== generation || store.scope !== currentScope) return
       store.snapshot(order)
       await writeRecord(currentScope + ':snapshot:' + id.toLowerCase(), order)
+      await writeRecord(sharedKey(id), order)
       return order
     } finally { if (request === generation) delete store.refreshing[id] }
   }
@@ -81,11 +86,14 @@ export function useAccountOrders(access, { batch = false } = {}) {
     try {
       for (const id of ids) {
         if (!current()) return
-        if (!store.snapshots[id.toLowerCase()]) {
-          const saved = await readRecord(currentScope + ':snapshot:' + id.toLowerCase())
-          if (!current()) return
-          if (saved) store.snapshot(saved)
-        }
+        const [scoped, shared] = await Promise.all([
+          readRecord(currentScope + ':snapshot:' + id.toLowerCase()),
+          readRecord(sharedKey(id)),
+        ])
+        if (!current()) return
+        const saved = [scoped, shared].filter(Boolean).sort((left, right) => Number(right.updatedAt || 0) - Number(left.updatedAt || 0))[0]
+        const currentSnapshot = store.snapshots[id.toLowerCase()]
+        if (saved && Number(saved.updatedAt || 0) > Number(currentSnapshot?.updatedAt || 0)) store.snapshot(saved)
         if (!store.snapshots[id.toLowerCase()] || Date.now() - store.snapshots[id.toLowerCase()].updatedAt > 60000) {
           try { await refresh(id, false) } catch (error) {
             if (current()) store.error = decodeError(error)
@@ -106,6 +114,7 @@ export function useAccountOrders(access, { batch = false } = {}) {
       if (request !== generation || !access.ready.value || currentScope !== scope()) throw appError('SESSION_CHANGED')
       await clearSaved(client.network, address)
       await deleteRecords(currentScope + ':snapshot:')
+      await Promise.all(orders.value.map(row => deleteRecord(sharedKey(row.entityKind ? row.entityKind + ':' + row.id : row.id))))
       const index = await load(client.network, address)
       if (request !== generation) return
       store.index = index

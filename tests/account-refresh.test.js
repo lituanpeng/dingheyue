@@ -6,7 +6,7 @@ import { computed, effectScope, nextTick, onScopeDispose, reactive, ref, watch }
 import { ZeroAddress } from 'ethers'
 import { allFundsClaimed } from '../app/contracts/presentation.js'
 import { indexedOrders } from '../app/contracts/indexer.js'
-import { namespace, readRecord, writeRecord, storageIsVolatile } from '../app/contracts/storage.js'
+import { namespace, orderSnapshotKey, readRecord, writeRecord, deleteRecord, storageIsVolatile } from '../app/contracts/storage.js'
 
 const source = (await fs.readFile(new URL('../app/composables/useAccountOrders.js', import.meta.url), 'utf8'))
   .replace(/^import .*$/gm, '').replaceAll('import.meta.client', 'true')
@@ -35,7 +35,7 @@ async function fixture(t, latest = order()) {
   t.after(() => scope.stop())
   const useAccountOrders = vm.runInNewContext(source + '\nuseAccountOrders', {
     computed, watch, onScopeDispose, onMounted(fn) { fn() }, setTimeout: clock.set, clearTimeout: clock.clear, decodeError: error => error.code || 'RPC_ERROR', useAccountStore: () => store,
-    namespace, readRecord, writeRecord, storageIsVolatile, indexedOrders, allFundsClaimed,
+    namespace, orderSnapshotKey, readRecord, writeRecord, deleteRecord, deleteRecords: async () => {}, storageIsVolatile, indexedOrders, allFundsClaimed,
     loadIndex: async () => ({ logs: [{ orderId: id, type: 'created', blockNumber: 1, logIndex: 0 }] }),
     clearIndex: async () => {}, scanOrders: async () => {}, setScanStart: async () => {},
     document,

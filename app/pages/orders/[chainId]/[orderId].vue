@@ -3,6 +3,7 @@ import { ZeroAddress } from 'ethers'
 import { formatAmount, shortenAddress, shortenOrderId, isOrderId, sameAddress, validAddress } from '~/utils/format.js'
 import { orderActions, claimable, roleOf, roleFunding } from '~/contracts/model.js'
 import { orderGuidance, participantStatus } from '~/contracts/presentation.js'
+import { orderSnapshotKey, readRecord, writeRecord } from '~/contracts/storage.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -43,9 +44,19 @@ async function load(force = false) {
   if (!isOrderId(orderId.value)) { error.value = t('errors.INVALID_ORDER_ID'); return }
   loading.value = true
   try {
+    if (!force) {
+      const cached = await readRecord(orderSnapshotKey(access.network.value, orderId.value, 'single'))
+      if (cached && Date.now() - Number(cached.updatedAt || 0) < 60000) {
+        if (request !== generation) return
+        order.value = cached
+        await recent.remember(cached)
+        return
+      }
+    }
     const result = await access.client().getOrder(orderId.value, { force })
     if (request !== generation) return
     order.value = result
+    await writeRecord(orderSnapshotKey(access.network.value, orderId.value, 'single'), result)
     await recent.remember(result)
   } catch (cause) { if (request === generation) error.value = feedback.message(cause) }
   finally { if (request === generation) loading.value = false }

@@ -3,7 +3,7 @@ import { indexBatchReceipt, batchScope } from '~/contracts/batch/indexer.js'
 import { rememberBatchPending, forgetBatchPending } from '~/contracts/batch/pending.js'
 import { reviewTransaction, prepareTransaction, prepareApproval, sendPrepared, waitForReceipt, orderIdFromReceipt } from '~/contracts/transactions.js'
 import { rememberPending, forgetPending, indexOwnReceipt } from '~/contracts/pending.js'
-import { namespace, writeRecord } from '~/contracts/storage.js'
+import { namespace, orderSnapshotKey, writeRecord } from '~/contracts/storage.js'
 import { claimable } from '~/contracts/model.js'
 import { sameAddress } from '~/utils/format.js'
 import { decodeError, appError } from '~/contracts/errors.js'
@@ -129,6 +129,7 @@ export function useTransaction() {
         const order = await ctx.client.getOrder(id, { force: true })
         assertActive(ctx)
         await writeRecord(namespace(ctx.client.network, ctx.identity.address) + ':snapshot:' + id.toLowerCase(), order)
+        await writeRecord(orderSnapshotKey(ctx.client.network, id, 'single'), order)
       } catch {}
     }
     assertActive(ctx)
@@ -162,6 +163,7 @@ export function useTransaction() {
         const record = await ctx.client.getRecord(entityKind, id, { force: true })
         assertActive(ctx)
         await writeRecord(batchScope(ctx.client.network, ctx.identity.address) + ':snapshot:' + entityKind + ':' + id, record)
+        await writeRecord(orderSnapshotKey(ctx.client.network, id, 'batch', entityKind), record)
       } catch {}
     }
     assertActive(ctx)

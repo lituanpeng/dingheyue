@@ -2,6 +2,7 @@
 import { isOrderId, shortenOrderId } from '~/utils/format.js'
 import { positiveInteger, batchPath, listingState, purchaseState } from '~/contracts/batch/model.js'
 import { parseOrderLink } from '~/contracts/links.js'
+import { orderSnapshotKey, writeRecord } from '~/contracts/storage.js'
 const { t } = useI18n()
 const localePath = useLocalePath()
 const business = useBusinessMode()
@@ -34,6 +35,8 @@ async function search() {
     access.guard()
     const client = access.client()
     const order = business.isBatch.value ? await client.getRecord(entity.value, input.value.trim(), { force: true }) : await client.getOrder(input.value.trim(), { force: true })
+    if (key !== access.key.value || run !== searchRun) return
+    await writeRecord(orderSnapshotKey(access.network.value, order.id, business.isBatch.value ? 'batch' : 'single', business.isBatch.value ? order.entityKind : ''), order)
     if (key !== access.key.value || run !== searchRun) return
     await recent.remember(order)
     if (key !== access.key.value || run !== searchRun) return

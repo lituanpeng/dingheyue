@@ -4,6 +4,7 @@ import { purchaseFunding, inventoryPercentage } from '~/contracts/batch/presenta
 import { sameAddress, formatAmount, shortenAddress, validAddress } from '~/utils/format.js'
 import { batchPath, batchActions, listingState, purchaseState, positiveInteger, purchaseAmounts } from '~/contracts/batch/model.js'
 import { batchRecords, loadBatchIndex } from '~/contracts/batch/indexer.js'
+import { orderSnapshotKey, readRecord, writeRecord } from '~/contracts/storage.js'
 const props = defineProps({ entityKind: { type: String, required: true } })
 const { t } = useI18n(), route = useRoute(), localePath = useLocalePath()
 const chain = computed(() => { const value = Number(route.params.chainId); return Number.isSafeInteger(value) && value > 0 ? value : -1 }), id = computed(() => String(route.params.id || ''))
@@ -33,9 +34,18 @@ async function load(force = false) {
   try { positiveInteger(id.value) } catch { error.value = t('batch.numericId'); return }
   loading.value = true
   try {
-    const result = await access.client().getRecord(props.entityKind, id.value, { force })
+    let result, cachedHit = false
+    if (!force) {
+      const cached = await readRecord(orderSnapshotKey(access.network.value, id.value, 'batch', props.entityKind))
+      if (cached && Date.now() - Number(cached.updatedAt || 0) < 60000) {
+        if (run !== generation) return
+        result = cached; cachedHit = true
+      }
+    }
+    result ||= await access.client().getRecord(props.entityKind, id.value, { force })
     if (run !== generation) return
     record.value = result
+    if (!cachedHit) await writeRecord(orderSnapshotKey(access.network.value, id.value, 'batch', props.entityKind), result)
     await recent.remember(result)
     if (run !== generation) return
     if (access.wallet.connected.value && props.entityKind === 'listing') {

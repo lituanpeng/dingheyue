@@ -88,3 +88,8 @@ export async function deleteRecords(prefix) {
   })
 }
 export const namespace = (network, wallet, kind = 'single') => ['v1', network.chainId, network[kind === 'batch' ? 'pactLockBatch' : 'pactLock'].address.toLowerCase(), wallet.toLowerCase()].join(':')
+export const orderSnapshotKey = (network, id, kind = 'single', entityKind = '') => {
+  const deployment = network[kind === 'batch' ? 'pactLockBatch' : 'pactLock']
+  const recordId = kind === 'batch' ? `${entityKind}:${String(id)}` : String(id).toLowerCase()
+  return ['v1', 'order-snapshot', network.chainId, deployment.address.toLowerCase(), kind, recordId].join(':')
+}
