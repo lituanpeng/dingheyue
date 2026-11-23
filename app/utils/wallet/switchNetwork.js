@@ -4,17 +4,34 @@ export function isUnknownWalletChain(error) {
   let unknown = false
   while (queue.length && seen.size < 24) {
     const current = queue.shift()
-    if (!current || typeof current !== 'object' || seen.has(current)) continue
+    if (!current) continue
+    if (typeof current === 'string') {
+      try {
+        queue.push(JSON.parse(current))
+      } catch {
+        if (/unrecognized chain id|unknown chain|chain(?: id)? .*not found|chain .*unsupported/i.test(current)) unknown = true
+      }
+      continue
+    }
+    if (typeof current !== 'object' || seen.has(current)) continue
     seen.add(current)
     if (Number(current.code) === 4001 || current.code === 'ACTION_REJECTED') return false
     if (Number(current.code) === 4902) unknown = true
-    queue.push(current.cause, current.data, current.originalError, current.error)
+    if (typeof current.message === 'string' && /unrecognized chain id|unknown chain|chain(?: id)? .*not found|chain .*unsupported/i.test(current.message)) unknown = true
+    queue.push(current.cause, current.data, current.originalError, current.error, current.stack)
   }
   return unknown
 }
 
 export async function switchWalletNetwork(provider, network, assertCurrentWallet = () => {}) {
   const target = Number(network.id)
+  const rpcUrls = [...(network.rpcUrls.chainDefault?.http || network.rpcUrls.default.http)].map(String)
+  const nativeCurrency = {
+    name: String(network.nativeCurrency.name),
+    symbol: String(network.nativeCurrency.symbol),
+    decimals: Number(network.nativeCurrency.decimals),
+  }
+  const blockExplorerUrls = [String(network.blockExplorers.default.url)]
   const request = {
     method: 'wallet_switchEthereumChain',
     params: [{ chainId: `0x${target.toString(16)}` }],
@@ -37,10 +54,10 @@ export async function switchWalletNetwork(provider, network, assertCurrentWallet
       method: 'wallet_addEthereumChain',
       params: [{
         chainId: request.params[0].chainId,
-        chainName: network.name,
-        nativeCurrency: network.nativeCurrency,
-        rpcUrls: network.rpcUrls.chainDefault?.http || network.rpcUrls.default.http,
-        blockExplorerUrls: [network.blockExplorers.default.url],
+        chainName: String(network.name),
+        nativeCurrency,
+        rpcUrls,
+        blockExplorerUrls,
       }],
     })
     assertCurrentWallet()

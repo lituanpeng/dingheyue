@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { switchWalletNetwork } from '../app/utils/wallet/switchNetwork.js'
+import { isUnknownWalletChain, switchWalletNetwork } from '../app/utils/wallet/switchNetwork.js'
 import { WalletEthersAdapter } from '../app/utils/wallet/WalletEthersAdapter.js'
 import { resolvePactConfig } from '../app/config/runtime.js'
 const { supportedNetworks, customRpcUrls } = resolvePactConfig()
 
 const target = supportedNetworks.find(network => network.id === 80002)
+
+test('wallet error text also identifies an unrecognized chain', () => {
+  assert.equal(isUnknownWalletChain(new Error('Unrecognized chain ID "0x13882"')), true)
+  assert.equal(isUnknownWalletChain({ code: 4001, message: 'User rejected', data: { code: 4902 } }), false)
+})
 
 function setup({ current = 137, missing = false, autoActivate = false, switchError, addError, ignoreSwitch = false } = {}) {
   const calls = []
