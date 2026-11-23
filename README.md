@@ -8,7 +8,8 @@ This repository contains the Pact Lock frontend, built with Nuxt SSR, JavaScript
 
 ## Features
 
-- Create, find and share orders; view participants, funding and current status.
+- Switch between mutual commitments and batch sales; create, find and share listings and purchase orders.
+- Batch sellers prefund units; buyers confirm receipt, then each party claims separately.
 - Public or designated counterparties, with native currencies and ERC20 tokens.
 - Fund, confirm, cancel and claim through a connected wallet.
 - Personal order history with manual synchronization and browser caching.
@@ -52,6 +53,8 @@ npm start
 ```
 
 After deploying the SSR server, edit `.env.production` and restart `npm start` to update these settings without rebuilding. You can also inject the same environment variables through your hosting platform; system variables take precedence over the file. Refresh existing browser tabs to load the changes. If deploying only `.output/`, place `.env.production` alongside it and run `node --env-file=.env.production .output/server/index.mjs`. Static exports do not support these runtime updates.
+
+`pactLockBatch` configures the batch contract independently of `pactLock`, using `enabled`, `address` and `deploymentBlock`. Amoy uses `0x3609367Eb0Bfc394665AA3AE6c7f1893189f2427` from block `53339709`. Polygon batch values are test placeholders; replace both the address and deployment block before mainnet release.
 
 `NUXT_PUBLIC_NETWORKS_JSON` replaces the complete network list, including `tokens`, `pactLock`, RPC and fee settings; it is not a partial merge. `NUXT_PUBLIC_DEFAULT_CHAIN_ID` must identify an enabled business network with a contract deployment and also controls the fallback network switch prompt. Set project and contact links with `NUXT_PUBLIC_GITHUB_URL`, `NUXT_PUBLIC_TELEGRAM_URL` and `NUXT_PUBLIC_X_URL`. Invalid configuration stops startup and identifies the affected field.
 

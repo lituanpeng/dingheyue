@@ -3,13 +3,18 @@ import { readRecord, writeRecord, deleteRecords, namespace, storageIsVolatile } 
 import { decodeError } from '~/contracts/errors.js'
 import { appError } from '~/contracts/errors.js'
 import { allFundsClaimed } from '~/contracts/presentation.js'
+import { batchScope, loadBatchIndex, clearBatchIndex, batchRecords, scanBatch, setBatchStart } from '~/contracts/batch/indexer.js'
 
-export function useAccountOrders(access) {
-  const store = useAccountStore()
+export function useAccountOrders(access, { batch = false } = {}) {
+  const store = batch ? useBatchAccountStore() : useAccountStore()
+  const load = batch ? loadBatchIndex : loadIndex
+  const clearSaved = batch ? clearBatchIndex : clearIndex
+  const scan = batch ? scanBatch : scanOrders
+  const setScan = batch ? setBatchStart : setScanStart
   let controller, activeScan, generation = 0, scanRun = 0
   let visibleTimer, visibleRun = 0, activeVisibleKey = null
-  const orders = computed(() => store.index ? indexedOrders(store.index) : [])
-  const scope = () => namespace(access.network.value, access.wallet.address.value)
+  const orders = computed(() => store.index ? batch ? batchRecords(store.index, access.wallet.address.value) : indexedOrders(store.index) : [])
+  const scope = () => batch ? batchScope(access.network.value, access.wallet.address.value) : namespace(access.network.value, access.wallet.address.value)
   function pause() { scanRun++; controller?.abort(); store.syncing = false; if (store.phase === 'scanning') store.phase = 'paused' }
   async function sync() {
     if (!access.ready.value || !store.index || store.syncing || store.settingRange) return
@@ -20,7 +25,7 @@ export function useAccountOrders(access) {
       await activeScan?.catch(() => {})
       if (request !== generation || run !== scanRun) return
       controller = new AbortController()
-      activeScan = scanOrders(client, address, {
+      activeScan = scan(client, address, {
         signal: controller.signal,
         initial: store.index,
         onProgress: index => { if (request === generation && run === scanRun && store.scope === currentScope) store.index = index },
@@ -38,11 +43,13 @@ export function useAccountOrders(access) {
   async function refresh(id, force = true) {
     if (!access.ready.value || store.refreshing[id]) return
     const saved = store.snapshots[id.toLowerCase()]
-    if (!force && allFundsClaimed(saved)) return saved
+    if (!force && (batch ? saved?.entityKind === 'purchase' && saved.settled && saved.payerClaimed : allFundsClaimed(saved))) return saved
     const request = generation, currentScope = scope()
     store.refreshing[id] = true
     try {
-      const order = await access.client().getOrder(id, { force })
+      const client = access.client()
+      const [kind, recordId] = batch ? id.split(':') : []
+      const order = batch ? await client.getRecord(kind, recordId, { force }) : await client.getOrder(id, { force })
       if (request !== generation || store.scope !== currentScope) return
       store.snapshot(order)
       await writeRecord(currentScope + ':snapshot:' + id.toLowerCase(), order)
@@ -97,9 +104,9 @@ export function useAccountOrders(access) {
     try {
       await activeScan?.catch(() => {})
       if (request !== generation || !access.ready.value || currentScope !== scope()) throw appError('SESSION_CHANGED')
-      await clearIndex(client.network, address)
+      await clearSaved(client.network, address)
       await deleteRecords(currentScope + ':snapshot:')
-      const index = await loadIndex(client.network, address)
+      const index = await load(client.network, address)
       if (request !== generation) return
       store.index = index
       store.snapshots = {}
@@ -119,7 +126,7 @@ export function useAccountOrders(access) {
     try {
       await activeScan?.catch(() => {})
       guard()
-      const index = await setScanStart({ ...client, guard }, address, options)
+      const index = await setScan({ ...client, guard }, address, options)
       guard()
       store.index = index; store.phase = 'idle'; store.error = ''; store.volatile = storageIsVolatile()
       return index
@@ -130,7 +137,7 @@ export function useAccountOrders(access) {
     if (!access.ready.value || !import.meta.client) { store.reset(''); return }
     const currentScope = scope()
     store.reset(currentScope)
-    const index = await loadIndex(access.network.value, access.wallet.address.value)
+    const index = await load(access.network.value, access.wallet.address.value)
     if (request !== generation) return
     store.index = index; store.volatile = storageIsVolatile()
   }, { immediate: true })

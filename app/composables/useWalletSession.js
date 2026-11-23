@@ -2,6 +2,18 @@ import { appError } from '~/contracts/errors.js'
 import { getWalletReadProvider } from '~/contracts/rpc.js'
 import { isUnknownWalletChain, switchWalletNetwork } from '~/utils/wallet/switchNetwork.js'
 
+function isWalletAuthorizationError(error) {
+  const queue = [error], seen = new Set()
+  while (queue.length && seen.size < 24) {
+    const current = queue.shift()
+    if (!current || typeof current !== 'object' || seen.has(current)) continue
+    seen.add(current)
+    if (Number(current.code) === 4100 || /requested account|not been authorized/i.test(current.message || '')) return true
+    queue.push(current.cause, current.data, current.originalError, current.error)
+  }
+  return false
+}
+
 export function useWalletSession() {
   const { businessNetworks, deploymentById, networkById, defaultChainId, supportedNetworks } = usePactConfig()
   const session = useState('pact-wallet-session', () => ({ connected: false, address: '', chainId: null, revision: 0 }))
@@ -53,7 +65,16 @@ export function useWalletSession() {
     const raw = getRawProvider()
     if (!raw || !session.value.connected) throw appError('ACCESS_REQUIRED')
     const { BrowserProvider } = await import('ethers')
-    return new BrowserProvider(raw, 'any').getSigner(session.value.address)
+    const createSigner = () => new BrowserProvider(raw, 'any').getSigner(session.value.address)
+    try {
+      return await createSigner()
+    } catch (error) {
+      if (app.$appKit.getWalletProviderType?.() === 'WALLET_CONNECT' || !isWalletAuthorizationError(error)) throw error
+      const accounts = await raw.request({ method: 'eth_requestAccounts' })
+      const authorized = Array.isArray(accounts) && accounts.some(account => String(account).toLowerCase() === session.value.address.toLowerCase())
+      if (!authorized) throw appError('SESSION_CHANGED')
+      return await createSigner()
+    }
   }
   async function disconnect() {
     await app.$appKit?.disconnect('eip155')

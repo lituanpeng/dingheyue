@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ZeroAddress } from 'ethers'
-import { createPactClient, pactInterface, readCreatedOrderCount } from '../app/contracts/client.js'
+import { createPactClient, getPactInterface, readCreatedOrderCount } from '../app/contracts/client.js'
 import { getReadProvider, getWalletReadProvider } from '../app/contracts/rpc.js'
 import { reviewTransaction, prepareTransaction } from '../app/contracts/transactions.js'
 import { appError, decodeError } from '../app/contracts/errors.js'
@@ -22,7 +22,7 @@ test('connected business reads, log scanning, receipts and preflight use the wal
   globalThis.fetch = async (url, options) => {
     const payload = JSON.parse(options.body)
     http.push({ url, payload })
-    return new Response(JSON.stringify({ id: payload.id, jsonrpc: '2.0', result: pactInterface.encodeFunctionResult('nextOrderNonce', [7n]) }), { headers: { 'Content-Type': 'application/json' } })
+    return new Response(JSON.stringify({ id: payload.id, jsonrpc: '2.0', result: getPactInterface().encodeFunctionResult('nextOrderNonce', [7n]) }), { headers: { 'Content-Type': 'application/json' } })
   }
   const ethereum = { request: async ({ method, params }) => {
     walletCalls.push(method)
@@ -32,8 +32,8 @@ test('connected business reads, log scanning, receipts and preflight use the wal
     if (method === 'eth_getTransactionReceipt') return null
     if (method === 'eth_estimateGas') { estimates++; return '0x186a0' }
     if (method === 'eth_call') {
-      if (params[0].data.startsWith(pactInterface.getFunction('getOrder').selector)) {
-        return pactInterface.encodeFunctionResult('getOrder', [[address, ZeroAddress, other, ZeroAddress, address, other, 0, 3, 10n, 2n, 2n, 14n, false, false, false, false]])
+      if (params[0].data.startsWith(getPactInterface().getFunction('getOrder').selector)) {
+        return getPactInterface().encodeFunctionResult('getOrder', [[address, ZeroAddress, other, ZeroAddress, address, other, 0, 3, 10n, 2n, 2n, 14n, false, false, false, false]])
       }
       simulations++; return '0x'
     }
@@ -62,13 +62,13 @@ test('connected business reads, log scanning, receipts and preflight use the wal
   assert.equal(await readCreatedOrderCount(network, { force: true }), '7')
   assert.equal(http.length, 1)
   assert.equal(http[0].url, network.rpcUrl)
-  assert.ok(http[0].payload.params[0].data.startsWith(pactInterface.getFunction('nextOrderNonce').selector))
+  assert.ok(http[0].payload.params[0].data.startsWith(getPactInterface().getFunction('nextOrderNonce').selector))
 })
 
 test('explicit public clients query orders with the configured RPC and reuse cached results', async t => {
   const publicNetwork = { ...network, rpcUrl: network.rpcUrl + '/anonymous-orders' }
   const calls = [], originalFetch = globalThis.fetch
-  const result = pactInterface.encodeFunctionResult('getOrder', [[address, ZeroAddress, ZeroAddress, ZeroAddress, address, ZeroAddress, 0, 1, 10n, 2n, 2n, 12n, false, false, false, false]])
+  const result = getPactInterface().encodeFunctionResult('getOrder', [[address, ZeroAddress, ZeroAddress, ZeroAddress, address, ZeroAddress, 0, 1, 10n, 2n, 2n, 12n, false, false, false, false]])
   globalThis.fetch = async (url, options) => {
     const payload = JSON.parse(options.body)
     calls.push({ url, payload })
@@ -81,7 +81,7 @@ test('explicit public clients query orders with the configured RPC and reuse cac
   assert.equal((await createPactClient(publicNetwork, { provider }).getOrder(orderId)).token.native, true)
   assert.equal(calls.length, 1)
   assert.equal(calls[0].url, publicNetwork.rpcUrl)
-  assert.ok(calls[0].payload.params[0].data.startsWith(pactInterface.getFunction('getOrder').selector))
+  assert.ok(calls[0].payload.params[0].data.startsWith(getPactInterface().getFunction('getOrder').selector))
   assert.match(provider.rpcScope, /^public:/)
 })
 

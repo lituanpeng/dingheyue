@@ -53,6 +53,10 @@ npm start
 
 SSR 部署后修改 `.env.production` 并重启 `npm start` 即可更新上述配置，无需重新构建；服务器也可直接注入同名环境变量，系统变量优先于文件。已打开的网页刷新后生效。仅部署 `.output/` 时，在其父目录放置 `.env.production`，使用 `node --env-file=.env.production .output/server/index.mjs` 启动。纯静态导出不支持这种运行时更新。
 
+批量售卖通过顶部业务菜单切换：卖家预存全部份额押金，买家按份购买、确认收货后分别领取。个人中心只手动同步当前业务，各合约进度独立保存。
+
+`pactLockBatch` 与 `pactLock` 分别配置，字段为 `enabled`、`address` 和 `deploymentBlock`。Amoy 地址为 `0x3609367Eb0Bfc394665AA3AE6c7f1893189f2427`，部署区块为 `53339709`。Polygon 批量配置暂为测试占位，正式上线前替换地址与部署区块。
+
 `NUXT_PUBLIC_NETWORKS_JSON` 是完整网络列表，包含 `tokens`、`pactLock`、RPC 和费率等设置；配置不是局部合并。`NUXT_PUBLIC_DEFAULT_CHAIN_ID` 必须指向已启用且配置合约的业务网络，也用于不支持网络时的切换提示。GitHub、TG、X 分别使用 `NUXT_PUBLIC_GITHUB_URL`、`NUXT_PUBLIC_TELEGRAM_URL`、`NUXT_PUBLIC_X_URL`。配置格式错误会阻止服务启动并指出字段。
 
 这些配置会公开给浏览器，不要填写私钥或私密服务端密钥。网络／代币图标使用本地路径，新增素材需同时上传到 `.output/public/`。配置为空时使用 `app/config/networks.js` 内置网络。

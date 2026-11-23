@@ -2,12 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { reactive } from 'vue'
 import { scanOrders, loadIndex, indexedOrders, indexKey, setScanStart } from '../app/contracts/indexer.js'
-import { pactInterface } from '../app/contracts/client.js'
+import { getPactInterface } from '../app/contracts/client.js'
 import { writeRecord, readRecord, updateRecord } from '../app/contracts/storage.js'
 import { ZeroAddress } from 'ethers'
 const wallet='0x0000000000000000000000000000000000000001'
 const network={chainId:555,pactLock:{address:'0x0000000000000000000000000000000000000002',deploymentBlock:10},rpcPolicy:{confirmations:2,overlap:2,scanChunk:10}}
-const event=(n,id='a')=>({ ...pactInterface.encodeEventLog(pactInterface.getEvent('OrderCreated'),['0x'+id.repeat(64),wallet,ZeroAddress,0,ZeroAddress,0n,1n,1n]),blockNumber:n,blockHash:'hash'+n,transactionHash:'tx'+n,index:0 })
+const event=(n,id='a')=>({ ...getPactInterface().encodeEventLog(getPactInterface().getEvent('OrderCreated'),['0x'+id.repeat(64),wallet,ZeroAddress,0,ZeroAddress,0n,1n,1n]),blockNumber:n,blockHash:'hash'+n,transactionHash:'tx'+n,index:0 })
 test('persisted Vue/Pinia records are plain snapshots and support atomic updates',async()=>{
  const record=reactive({logs:[{id:'one'}],cursor:10})
  await writeRecord('reactive',record)

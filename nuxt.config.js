@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     'pinia-plugin-persistedstate/nuxt',
     '@nuxtjs/i18n',
   ],
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/batch.css'],
   // Use local system fonts; no font-provider requests are needed to build.
   ui: { fonts: false },
   colorMode: { preference: 'dark', fallback: 'dark' },

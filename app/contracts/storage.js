@@ -87,4 +87,4 @@ export async function deleteRecords(prefix) {
     } catch { unavailable = true; resolve() }
   })
 }
-export const namespace = (network, wallet) => ['v1', network.chainId, network.pactLock.address.toLowerCase(), wallet.toLowerCase()].join(':')
+export const namespace = (network, wallet, kind = 'single') => ['v1', network.chainId, network[kind === 'batch' ? 'pactLockBatch' : 'pactLock'].address.toLowerCase(), wallet.toLowerCase()].join(':')

@@ -1,10 +1,12 @@
 import { Interface } from 'ethers'
 import abi from './abi.json' with { type: 'json' }
 import { erc20Abi } from './erc20.js'
+import batchAbi from './batch/abi.json' with { type: 'json' }
 
-const contractInterface = new Interface([...abi, ...erc20Abi])
+let contractInterface
+const contractErrorNames = batchAbi.filter(item => item.type === 'error').map(item => item.name)
 export function decodeError(error) {
-  const known = new Set(['REOWN_PROJECT_ID_MISSING', 'ACCESS_REQUIRED', 'SESSION_CHANGED', 'UNSUPPORTED_NETWORK', 'INVALID_AMOUNT', 'INVALID_ADDRESS', 'INVALID_ORDER_ID', 'INVALID_TOKEN', 'INVALID_SCAN_BLOCK', 'INVALID_FEE_CONFIG', 'LOG_QUERY_UNAVAILABLE', 'PRECHECK_FAILED', 'SCAN_PAUSED', 'COPY_FAILED', 'AGREEMENT_REQUIRED', 'PENDING_TRANSACTION'])
+  const known = new Set([...contractErrorNames, 'REOWN_PROJECT_ID_MISSING', 'ACCESS_REQUIRED', 'SESSION_CHANGED', 'UNSUPPORTED_NETWORK', 'INVALID_AMOUNT', 'INVALID_ADDRESS', 'INVALID_ORDER_ID', 'INVALID_TOKEN', 'INVALID_SCAN_BLOCK', 'INVALID_FEE_CONFIG', 'LOG_QUERY_UNAVAILABLE', 'PRECHECK_FAILED', 'SCAN_PAUSED', 'COPY_FAILED', 'AGREEMENT_REQUIRED', 'PENDING_TRANSACTION'])
   if (known.has(error?.code)) return error.code
   const queue = [error], seen = new Set()
   let fallback = ''
@@ -18,7 +20,7 @@ export function decodeError(error) {
     if (value.code === 'TRANSACTION_REPLACED' && value.cancelled) return 'REPLACED'
     for (const data of [value.data, value.result]) {
       if (typeof data === 'string' && data.startsWith('0x')) {
-        try { const parsed = contractInterface.parseError(data); if (parsed) fallback = parsed.name } catch {}
+        try { const parsed = (contractInterface ||= new Interface([...abi, ...erc20Abi, ...batchAbi])).parseError(data); if (parsed) fallback = parsed.name } catch {}
       }
     }
     if (/insufficient funds/i.test(value.message || '')) fallback ||= 'INSUFFICIENT_FUNDS'

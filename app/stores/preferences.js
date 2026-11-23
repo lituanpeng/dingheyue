@@ -1,6 +1,7 @@
 export const usePreferencesStore = defineStore('preferences', {
   state: () => ({
     theme: 'system',
+    business: 'single',
   }),
   actions: {
     setTheme(theme) {
@@ -11,6 +12,6 @@ export const usePreferencesStore = defineStore('preferences', {
   },
   // Cookies are available to both SSR and the browser during hydration.
   persist: {
-    pick: ['theme'],
+    pick: ['theme', 'business'],
   },
 })

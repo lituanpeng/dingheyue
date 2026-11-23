@@ -55,12 +55,13 @@ export function resolvePactConfig(config = {}) {
       icon: icon(value.icon || (networkIcons[chainId] ? `/icons/networks/${networkIcons[chainId]}.png` : siteDefaults.logo), field + '.icon'),
     }
     if (value.nativeName !== undefined) network.nativeName = text(value.nativeName, field + '.nativeName')
-    if (value.pactLock) {
-      flag(value.pactLock.enabled, field + '.pactLock.enabled')
-      network.pactLock = { ...value.pactLock }
-      if (value.pactLock.enabled) {
-        network.pactLock.address = address(value.pactLock.address, field + '.pactLock.address')
-        network.pactLock.deploymentBlock = integer(value.pactLock.deploymentBlock, field + '.pactLock.deploymentBlock')
+    for (const deployment of ['pactLock', 'pactLockBatch']) {
+      if (!value[deployment]) continue
+      flag(value[deployment].enabled, field + '.' + deployment + '.enabled')
+      network[deployment] = { ...value[deployment] }
+      if (value[deployment].enabled) {
+        network[deployment].address = address(value[deployment].address, field + '.' + deployment + '.address')
+        network[deployment].deploymentBlock = integer(value[deployment].deploymentBlock, field + '.' + deployment + '.deploymentBlock')
       }
     }
     if (value.feeMode && !['wallet', 'minimum'].includes(value.feeMode)) fail(field + '.feeMode', 'expected wallet or minimum')
@@ -82,7 +83,9 @@ export function resolvePactConfig(config = {}) {
     return [key, network]
   }))
   const available = Object.values(networks).filter(network => network.enabled !== false)
-  const businessNetworks = available.filter(network => network.pactLock?.enabled && network.pactLock.address)
+  const fieldFor = kind => kind === 'batch' ? 'pactLockBatch' : 'pactLock'
+  const networksFor = (kind = 'single') => available.filter(network => network[fieldFor(kind)]?.enabled && network[fieldFor(kind)].address)
+  const businessNetworks = available.filter(network => networksFor('single').includes(network) || networksFor('batch').includes(network))
   const defaultChainId = integer(config.defaultChainId ?? 137, 'NUXT_PUBLIC_DEFAULT_CHAIN_ID', 1)
   const defaultNetwork = businessNetworks.find(network => network.chainId === defaultChainId)
   if (!defaultNetwork) fail('NUXT_PUBLIC_DEFAULT_CHAIN_ID', 'must identify an enabled network with a PactLock deployment')
@@ -99,7 +102,12 @@ export function resolvePactConfig(config = {}) {
   return {
     networks, businessNetworks, supportedNetworks, defaultChainId, defaultNetwork,
     networkById: id => available.find(network => network.chainId === Number(id)),
-    deploymentById: id => businessNetworks.find(network => network.chainId === Number(id)),
+    networksFor,
+    deploymentById: (id, kind = 'single') => networksFor(kind).find(network => network.chainId === Number(id)),
+    getDeployment(id, kind = 'single') {
+      const network = networksFor(kind).find(network => network.chainId === Number(id))
+      return network ? { ...network[fieldFor(kind)], chainId: network.chainId, kind } : null
+    },
     customRpcUrls: Object.fromEntries(supportedNetworks.map(network => [network.caipNetworkId, network.rpcUrls.default.http.map(url => ({ url }))])),
     site: { ...siteDefaults, links },
   }

@@ -1,5 +1,6 @@
 <script setup>
-const { businessNetworks, deploymentById, defaultNetwork } = usePactConfig()
+const { networksFor, networkById, defaultNetwork } = usePactConfig()
+const { mode } = useBusinessMode()
 const props = defineProps({ matchTriggerWidth: { type: Boolean, default: true }, modelValue: { type: Number, default: null } })
 const emit = defineEmits(['update:modelValue'])
 const { t } = useI18n()
@@ -7,9 +8,9 @@ const wallet = useWalletSession()
 const feedback = useAppFeedback()
 const switching = ref(false)
 const { trigger, content } = useDropdownFocus()
-const currentNetwork = computed(() => wallet.connected.value ? wallet.network.value : deploymentById(props.modelValue) || defaultNetwork)
+const currentNetwork = computed(() => wallet.connected.value ? wallet.network.value : networkById(props.modelValue) || defaultNetwork)
 const currentChainId = computed(() => wallet.connected.value ? wallet.chainId.value : currentNetwork.value.chainId)
-const items = computed(() => businessNetworks.map(network => ({
+const items = computed(() => networksFor(mode.value).map(network => ({
   label: network.name, description: (network.testnet ? t('common.testnet') + ' · ' : '') + network.chainId,
   avatar: { src: network.icon, alt: network.name }, type: 'checkbox',
   checked: currentChainId.value === network.chainId, disabled: switching.value,

@@ -1,6 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RpcQueue, cachedRead, invalidateReads } from '../app/contracts/rpc.js'
+import { RpcQueue, cachedRead, invalidateReads, retryable } from '../app/contracts/rpc.js'
+
+test('public RPC upstream exhaustion is retried as a transient failure', () => {
+  assert.equal(retryable(Object.assign(new Error('no available upstreams to process a request'), { code: 'NETWORK_ERROR' })), true)
+  assert.equal(retryable({ code: -32080, data: { httpStatus: 408 } }), true)
+  assert.equal(retryable(new Error('invalid params')), false)
+})
 
 test('RPC pacing, concurrency and bounded backoff on every retry', async () => {
   const starts = [], backoffs = []

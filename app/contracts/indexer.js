@@ -1,11 +1,9 @@
 import { zeroPadValue } from 'ethers'
-import { pactInterface } from './client.js'
+import { getPactInterface } from './client.js'
 import { namespace, readRecord, updateRecord, deleteRecord } from './storage.js'
 import { appError } from './errors.js'
 import { readLogChunk } from './logs.js'
 
-const created = pactInterface.getEvent('OrderCreated').topicHash
-const accepted = pactInterface.getEvent('OrderAccepted').topicHash
 export const indexKey = (network, address) => namespace(network, address) + ':index'
 export const emptyIndex = network => ({ scanFrom: network.pactLock.deploymentBlock, cursor: network.pactLock.deploymentBlock - 1, cursorHash: null, logs: [], target: null })
 export const loadIndex = async (network, address) => await readRecord(indexKey(network, address)) || emptyIndex(network)
@@ -40,6 +38,8 @@ export function indexedOrders(index) {
   return [...orders.values()].sort((a, b) => b.blockNumber - a.blockNumber)
 }
 export async function scanOrders(client, address, { signal, onProgress = () => {}, initial } = {}) {
+  const created = getPactInterface().getEvent('OrderCreated').topicHash
+  const accepted = getPactInterface().getEvent('OrderAccepted').topicHash
   const { network, provider, guard } = client
   const assert = () => {
     guard()
@@ -73,7 +73,7 @@ export async function scanOrders(client, address, { signal, onProgress = () => {
     const block = await provider.getBlock(end)
     if (!block) throw appError('RPC_ERROR')
     const records = logs.filter(log => !log.removed).map(log => {
-      const parsed = pactInterface.parseLog(log)
+      const parsed = getPactInterface().parseLog(log)
       return { key: log.transactionHash + ':' + log.index + ':' + log.blockHash, orderId: parsed.args.orderId, type: parsed.name === 'OrderCreated' ? 'created' : 'accepted', blockNumber: log.blockNumber, blockHash: log.blockHash, transactionHash: log.transactionHash, logIndex: log.index }
     })
     assert()

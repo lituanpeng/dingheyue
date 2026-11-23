@@ -1,3 +1,6 @@
+import { getBatchInterface } from '~/contracts/batch/client.js'
+import { indexBatchReceipt, batchScope } from '~/contracts/batch/indexer.js'
+import { rememberBatchPending, forgetBatchPending } from '~/contracts/batch/pending.js'
 import { reviewTransaction, prepareTransaction, prepareApproval, sendPrepared, waitForReceipt, orderIdFromReceipt } from '~/contracts/transactions.js'
 import { rememberPending, forgetPending, indexOwnReceipt } from '~/contracts/pending.js'
 import { namespace, writeRecord } from '~/contracts/storage.js'
@@ -12,6 +15,7 @@ export function useTransaction() {
   const active = ctx => context() === ctx && !ctx.cancelled
   const assertActive = ctx => { if (!active(ctx)) throw appError('WAIT_CANCELLED') }
   const guardedIdentity = (ctx, identity) => ({ ...identity, assert() { assertActive(ctx); identity.assert() } })
+  const forget = ctx => (ctx.client.kind === 'batch' ? forgetBatchPending : forgetPending)(ctx.client.network, ctx.identity.address, ctx.hash)
   const busy = computed(() => ['reviewing', 'preparing', 'approving', 'signing', 'pending'].includes(state.value.phase))
   async function review(ctx) {
     ctx.identity.assert()
@@ -24,17 +28,18 @@ export function useTransaction() {
     state.value.summary.amount = plan.funding.toString()
     state.value.summary.symbol = token.symbol
     state.value.summary.decimals = token.decimals
-    if (ctx.request.method === 'claim') state.value.summary.claimAmount = claimable(plan.order, ctx.identity.address).toString()
+    if (ctx.client.kind === 'batch') state.value.summary.claimAmount = plan.claimAmount === null ? null : plan.claimAmount?.toString() ?? null
+    else if (ctx.request.method === 'claim') state.value.summary.claimAmount = claimable(plan.order, ctx.identity.address).toString()
     state.value.phase = plan.approval ? 'approval' : 'ready'
   }
   async function prepare(access, request) {
     if (busy.value || state.value.open && ['approval', 'approved', 'ready'].includes(state.value.phase)) return
     access.guard()
     const client = access.client(), identity = access.identity()
-    const ctx = { access, client, request, plan: null, cancelled: false, controller: new AbortController(), hash: '', orderId: request.method === 'createOrder' ? '' : request.args?.[0] || '' }
+    const ctx = { access, client, request, plan: null, cancelled: false, controller: new AbortController(), hash: '', orderId: ['createOrder', 'createListing', 'buy'].includes(request.method) ? '' : String(request.args?.[0] || '') }
     ctx.identity = guardedIdentity(ctx, identity)
     app._pactTransaction = ctx
-    state.value = { open: true, phase: 'reviewing', action: request.method, summary: { network: client.network.name, chainId: client.network.chainId, amount: '0', symbol: '', decimals: 18, recipient: request.method === 'claim' ? request.args[1] : '', claimAmount: null }, hash: '', orderId: ctx.orderId, error: '', approvalHash: '', preflightPassed: false }
+    state.value = { open: true, phase: 'reviewing', action: request.method, summary: { network: client.network.name, chainId: client.network.chainId, amount: '0', symbol: '', decimals: 18, recipient: request.method.startsWith('claim') ? request.args[1] : '', claimAmount: null, kind: client.kind || 'single', entityKind: request.entityKind || 'listing' }, hash: '', orderId: ctx.orderId, error: '', approvalHash: '', preflightPassed: false }
     try { await review(ctx) }
     catch (error) { if (active(ctx)) { state.value.error = decodeError(error); state.value.phase = 'error' } }
   }
@@ -44,7 +49,7 @@ export function useTransaction() {
     ctx.hash = transaction.hash
     ctx.pendingApproval = approvalStep
     if (active(ctx)) { state.value.hash = transaction.hash; state.value.phase = 'pending' }
-    await rememberPending(ctx.client.network, ctx.identity.address, { hash: transaction.hash, method, orderId: ctx.orderId, timestamp: Date.now() })
+    await (ctx.client.kind === 'batch' ? rememberBatchPending : rememberPending)(ctx.client.network, ctx.identity.address, { hash: transaction.hash, method, orderId: ctx.orderId, relatedId: String(ctx.request.args?.[0] || ''), entityKind: ctx.request.entityKind || 'listing', timestamp: Date.now() })
     assertActive(ctx)
     const receipt = await waitForReceipt(ctx.client, transaction, ctx.identity, { signal: ctx.controller.signal })
     assertActive(ctx)
@@ -53,7 +58,7 @@ export function useTransaction() {
   async function finishApproval(ctx) {
     ctx.identity.assert()
     const reset = ctx.pendingApproval === 'reset'
-    await forgetPending(ctx.client.network, ctx.identity.address, ctx.hash)
+    await forget(ctx)
     assertActive(ctx)
     if (!reset) state.value.approvalHash = ctx.hash
     ctx.hash = ''
@@ -108,6 +113,7 @@ export function useTransaction() {
   }
   async function finish(ctx, receipt) {
     ctx.identity.assert()
+    if (ctx.client.kind === 'batch') return finishBatch(ctx, receipt)
     const id = ctx.request.method === 'createOrder' ? orderIdFromReceipt(receipt, ctx.client.network.pactLock.address) : ctx.orderId
     if (ctx.request.method === 'createOrder' && !id) throw appError('RPC_ERROR')
     ctx.orderId = id || ''
@@ -115,7 +121,7 @@ export function useTransaction() {
     ctx.client.invalidate(id)
     await indexOwnReceipt(ctx.client.network, ctx.identity.address, receipt)
     assertActive(ctx)
-    await forgetPending(ctx.client.network, ctx.identity.address, ctx.hash)
+    await forget(ctx)
     assertActive(ctx)
     if (id) {
       // The receipt is authoritative even if a follow-up RPC read is temporarily unavailable.
@@ -130,6 +136,38 @@ export function useTransaction() {
     // Navigation or a UI refresh cannot change an already confirmed transaction.
     try { await ctx.request.onSuccess?.({ id, receipt }) } catch {}
   }
+  async function finishBatch(ctx, receipt) {
+    let id = ctx.orderId, entityKind = ctx.request.entityKind || 'listing'
+    if (['createListing', 'buy'].includes(ctx.request.method)) {
+      for (const log of receipt.logs) {
+        if (!sameAddress(log.address, ctx.client.address)) continue
+        try {
+          const event = getBatchInterface().parseLog(log)
+          if (ctx.request.method === 'createListing' && event?.name === 'ListingCreated') { id = event.args.listingId.toString(); entityKind = 'listing' }
+          if (ctx.request.method === 'buy' && event?.name === 'PurchaseCreated') { id = event.args.purchaseId.toString(); entityKind = 'purchase' }
+        } catch {}
+      }
+      if (!id) throw appError('RPC_ERROR')
+    }
+    ctx.orderId = String(id || '')
+    state.value.orderId = ctx.orderId
+    state.value.summary.entityKind = entityKind
+    ctx.client.invalidate()
+    await indexBatchReceipt(ctx.client, ctx.identity.address, receipt)
+    assertActive(ctx)
+    await forget(ctx)
+    assertActive(ctx)
+    if (id) {
+      try {
+        const record = await ctx.client.getRecord(entityKind, id, { force: true })
+        assertActive(ctx)
+        await writeRecord(batchScope(ctx.client.network, ctx.identity.address) + ':snapshot:' + entityKind + ':' + id, record)
+      } catch {}
+    }
+    assertActive(ctx)
+    state.value.phase = 'success'
+    try { await ctx.request.onSuccess?.({ id: ctx.orderId, entityKind, receipt }) } catch {}
+  }
   async function recheck() {
     const ctx = context()
     if (!ctx || busy.value || ctx.checking || !ctx.hash) return
@@ -143,7 +181,7 @@ export function useTransaction() {
       ctx.identity.assert()
       if (!receipt) return
       if (receipt.status !== 1) {
-        await forgetPending(ctx.client.network, ctx.identity.address, ctx.hash)
+        await forget(ctx)
         assertActive(ctx)
         state.value.phase = 'error'; state.value.error = 'PRECHECK_FAILED'; return
       }

@@ -1,0 +1,371 @@
+/* Batch sales continues the established Pact Lock visual system. */
+.batch-page { width: min(1320px, calc(100% - 104px)); --batch-accent: #31d2a5; --batch-panel: #111e18; }
+.batch-page h1 { font-size: 44px; letter-spacing: -1px; line-height: 1.2; }
+.batch-page .page-heading p { max-width: 65ch; line-height: 1.75; }
+.batch-page .create-submit, .batch-page .order-primary { background: #16b88a; color: #f4fffa; }
+.batch-page .create-submit:hover:not(:disabled), .batch-page .order-primary:hover:not(:disabled) { background: #24c99b; }
+.batch-page .create-submit:disabled, .batch-page .order-primary:disabled { opacity: .5; }
+.batch-create-page .create-layout { grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); gap: 44px; }
+#batch-create-form { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); column-gap: 20px; }
+#batch-create-form > .form-error { grid-column: 1 / -1; }
+.batch-create-page .form-section { padding: 31px 0; }
+.batch-create-page .form-section-title h2 { font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.batch-network-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 50px; padding: 10px 14px; border: 1px solid #34463b; border-radius: 8px; }
+.batch-network-summary img { flex-shrink: 0; }
+.batch-network-summary strong { font-size: 15px; }
+.batch-network-summary > span { color: #91a89b; font-size: 12px; }
+.batch-amount-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 15px; }
+.batch-amount-fields > div { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.batch-amount-fields input { min-height: 50px; font-size: 17px; padding-inline-end: 48px; }
+.batch-amount-fields [data-slot="label"] { font-size: 15px; line-height: 1.5; }
+.batch-amount-fields .input-symbol { font-size: 12px; }
+.batch-funding-preview { background: var(--batch-panel); padding: 30px; }
+.batch-funding-preview .funding-main { font-size: 29px; color: var(--batch-accent); }
+.batch-funding-preview dt { font-size: 16px; }
+.batch-funding-preview h2 { font-size: 26px; }
+.batch-funding-preview dt small { display: inline; color: #82998c; }
+.batch-funding-preview dd { font-size: 20px; white-space: nowrap; }
+.batch-preview-note { display: flex; align-items: flex-start; gap: 10px; border-top: 1px solid #30483a; margin-top: 25px; padding-top: 20px; color: #b7cbbf; font-size: 13px; line-height: 1.8; }
+.batch-preview-note > .site-icon { margin-top: 4px; color: var(--batch-accent); }
+.batch-funding-preview .funding-helper { width: 195px; height: 190px; margin-top: 22px; }
+.batch-query-page .batch-entity-tabs { width: min(390px, 100%); margin: 0 auto 30px; gap: 0; border: 1px solid #44554b; border-radius: 10px; overflow: hidden; }
+.batch-query-page .batch-entity-tabs > button { flex: 1; min-height: 44px; border-radius: 8px; justify-content: center; box-shadow: none; }
+.batch-query-page .batch-entity-tabs > button[aria-selected="true"] { background: #1ba880; color: #fff; }
+.batch-query-page .batch-entity-tabs > button[aria-selected="false"] { background: transparent; }
+.batch-query-page .recent-section .empty-state img { width: 245px; height: 205px; }
+.batch-detail-page .order-title-row h1 { overflow-wrap: anywhere; }
+.batch-id-copy, .batch-contract-copy, .batch-network-identity { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.batch-detail-page .order-identity { gap: 8px 17px; }
+.batch-detail-page .order-identity > span:first-child { max-width: none; overflow: visible; }
+.batch-contract-copy { color: #9bb4a5; }
+.batch-network-identity img { flex-shrink: 0; }
+.batch-lifecycle { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 32px 0; }
+.batch-lifecycle .lifecycle-label-full { font-size: 13px; }
+.batch-detail-page .order-detail-layout { grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); gap: 24px; }
+.batch-detail-page .order-information { padding: 25px; }
+.batch-unit-grid, .batch-total-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; padding: 22px 0; border-block: 1px solid #304237; margin-top: 18px; }
+.batch-total-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; border-top: 0; }
+.batch-unit-grid > div, .batch-total-grid > div { min-width: 0; }
+.batch-unit-grid dt, .batch-total-grid dt { color: #a9beb0; font-size: 12px; line-height: 1.5; margin-bottom: 9px; }
+.batch-unit-grid dd, .batch-total-grid dd { margin: 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-x: auto; }
+.batch-section-heading { margin: 22px 0 17px; }
+.batch-section-heading h3 { font-size: 20px; }
+.batch-stock-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.batch-stock-grid dt { color: #a6bdad; font-size: 12px; margin-bottom: 8px; }
+.batch-stock-grid dd { margin: 0; font-weight: 650; font-size: 28px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.batch-stock-progress { margin-top: 16px; }
+.batch-detail-page .batch-claim-grid { gap: 18px; padding: 18px 0; margin-top: 20px; }
+.batch-detail-page .batch-claim-grid > div { flex-direction: column; align-items: flex-start; gap: 8px; }
+.batch-claim-grid dt { font-size: 12px; }
+.batch-parties { margin-top: 22px; }
+.batch-parties h2 { margin-bottom: 14px; }
+.batch-detail-page .batch-participant-row { display: flex; flex-wrap: nowrap; align-items: center; padding: 13px; gap: 13px; border: 1px solid #304237; border-radius: 8px; margin-top: 10px; }
+.batch-participant-identity { min-width: 0; }
+.batch-participant-identity > strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.batch-participant-identity .participant-address { display: inline-flex; font-size: 13px; white-space: nowrap; }
+.batch-detail-page .participant-avatar { width: 47px; height: 47px; }
+.batch-parent-link { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 0; color: #39c99f; font-size: 14px; }
+.batch-related { border-top: 1px solid #304237; padding-top: 22px; }
+.batch-related h2 { font-size: 20px; }
+.batch-related .recent-row { font-size: 13px; padding: 14px 0; }
+.batch-related > a:last-child { margin-top: 16px; }
+.batch-action-panel { padding: 27px; background: var(--batch-panel); }
+.batch-action-panel h2 { font-size: 28px; line-height: 1.4; }
+.batch-action-panel > p { font-size: 14px; line-height: 1.9; }
+.batch-quantity-field { margin-top: 22px; }
+.batch-quantity-control { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border: 1px solid #3c5949; border-radius: 8px; overflow: hidden; margin-top: 5px; }
+.batch-quantity-control button { min-height: 44px; justify-content: center; border-radius: 0; }
+.batch-quantity-control input { border-radius: 0; text-align: center; min-height: 44px; font-size: 18px; box-shadow: none; border-inline: 1px solid #3c5949; }
+.batch-payout-block { display: grid; grid-template-columns: minmax(0, 1fr) 125px; gap: 4px; align-items: end; margin-top: 25px; padding: 18px 0 16px 17px; border: 1px solid #28533f; border-radius: 9px; background: #11271c; }
+.batch-payout-value { min-width: 0; }
+.batch-payout-value > span { color: #b9d0c0; font-size: 12px; line-height: 1.6; }
+.batch-payout-value > strong { display: block; font-size: 28px; font-weight: 700; white-space: nowrap; overflow-x: auto; margin-top: 9px; font-variant-numeric: tabular-nums; }
+.batch-payout-value > small { display: block; color: #9dbba8; font-size: 11px; line-height: 1.7; margin-top: 10px; }
+.batch-payout-block > img { width: 125px; height: 140px; object-fit: contain; margin-block: -24px -16px; }
+.batch-seller-payout > div { display: flex; justify-content: space-between; gap: 12px; border-block: 1px solid #304237; padding: 17px 0; margin-top: 20px; font-size: 13px; }
+.batch-seller-payout dt { color: #a9beb0; }
+.batch-seller-payout dd { margin: 0; white-space: nowrap; }
+.batch-action-panel .action-agreement { margin: 22px 0; }
+.batch-action-panel .action-agreement [data-slot="label"] { font-size: 13px; line-height: 1.8; }
+.batch-action-panel .order-primary + .order-primary { margin-top: 10px; }
+.batch-connect-action { margin-top: 22px; }
+.batch-action-note { display: flex; gap: 10px; border-top: 1px solid #304237; padding-top: 20px; margin-top: 22px; color: #b1c6b8; font-size: 13px; line-height: 1.85; }
+.batch-action-note .site-icon { margin-top: 4px; }
+.batch-action-panel .updated-note { font-size: 11px; color: #819a8b; }
+.batch-action-panel .recipient-field { margin-top: 20px; }
+.batch-sync-panel { grid-template-columns: 50px minmax(200px, 1fr) minmax(250px, 1.2fr); gap: 20px; }
+.batch-sync-panel .sync-controls > div { flex-wrap: wrap; }
+.batch-sync-range { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid #2b4435; padding-top: 17px; }
+.batch-sync-range > div:first-child { display: flex; flex-wrap: wrap; gap: 8px 20px; color: #a8bfb0; font-size: 12px; }
+.batch-sync-range strong { color: #e2eee6; font-weight: 500; }
+.batch-sync-range button { font-size: 12px; }
+.batch-account-page .account-tabs > button { min-width: 0; }
+.batch-account-page .account-tabs > button > span { color: #45cba3; font-variant-numeric: tabular-nums; }
+.batch-account-page .order-table td { padding-block: 18px; }
+.batch-account-page .account-bottom-note { margin-top: 25px; }
+.batch-guide-page .guide-timeline li { min-height: 100px; }
+.batch-guide-page .guide-timeline p { font-size: 14px; }
+.batch-guide-page .guide-mascots { width: 100%; margin: -10px 0 0; }
+.batch-guide-cta { width: 100%; justify-content: center; min-height: 48px; }
+
+@media (max-width: 1100px) {
+  .batch-create-page .create-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .batch-funding-preview { position: static; }
+  .batch-funding-preview .funding-helper { width: 150px; height: 140px; }
+  .batch-detail-page .order-detail-layout { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 18px; }
+  .batch-detail-page .order-information, .batch-action-panel { padding: 20px; }
+  .batch-payout-block { grid-template-columns: minmax(0, 1fr) 95px; }
+  .batch-payout-block > img { width: 95px; height: 115px; }
+  .batch-payout-value > strong { font-size: 24px; }
+  .batch-unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .batch-sync-panel { grid-template-columns: 42px minmax(0, 1fr); }
+  .batch-sync-panel .sync-controls { grid-column: 1 / -1; }
+  .batch-sync-range { flex-wrap: wrap; }
+}
+@media (max-width: 760px) {
+  .batch-page { width: calc(100% - 40px); }
+  .batch-page h1 { font-size: 27px; letter-spacing: -.5px; }
+  .batch-page .page-heading p { font-size: 13px; }
+  #batch-create-form { display: block; }
+  .batch-create-page .form-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; }
+  .batch-create-page .form-section-title h2 { font-size: 16px; }
+  .batch-create-page .form-section-body { padding-inline-start: 36px; }
+  .batch-network-summary { padding: 10px; gap: 8px; }
+  .batch-network-summary strong { font-size: 13px; }
+  .batch-network-summary span { font-size: 11px; }
+  .batch-network-summary img { width: 24px; height: 24px; }
+  .batch-amount-fields { gap: 14px 10px; }
+  .batch-amount-fields [data-slot="label"] { font-size: 12px; }
+  .batch-amount-fields input { min-height: 44px; font-size: 16px; padding-inline: 9px 36px; }
+  .batch-amount-fields .input-symbol { font-size: 10px; }
+  .batch-funding-preview { padding: 23px 20px; }
+  .batch-funding-preview dt { font-size: 13px; }
+  .batch-funding-preview dd { font-size: 15px; }
+  .batch-funding-preview .funding-main { font-size: 26px; }
+  .batch-funding-preview .funding-helper { width: 120px; height: 110px; margin-top: 8px; }
+  .batch-query-page .batch-entity-tabs { margin-bottom: 25px; }
+  .batch-query-page .recent-section .empty-state img { width: 210px; height: 180px; }
+  .batch-lifecycle { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 26px 0 22px; }
+  .batch-lifecycle .lifecycle-label-short { font-size: 11px; }
+  .batch-detail-page .order-heading { gap: 14px; }
+  .batch-detail-page .order-identity { gap: 8px 13px; font-size: 11px; }
+  .batch-detail-page .order-title-row h1 { font-size: 27px; }
+  .batch-detail-page .order-title-row { gap: 10px; }
+  .batch-detail-page .order-detail-layout { display: flex; flex-direction: column; gap: 16px; }
+  .batch-detail-page .order-information { display: block; width: 100%; padding: 18px 15px; }
+  .batch-detail-page .order-funds { border: 0; padding: 0; }
+  .batch-detail-page .order-funds .section-heading { flex-wrap: nowrap; }
+  .batch-detail-page .batch-unit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 18px 0; gap: 17px 12px; }
+  .batch-unit-grid dt, .batch-total-grid dt { font-size: 11px; }
+  .batch-unit-grid dd, .batch-total-grid dd { font-size: 14px; }
+  .batch-section-heading h3 { font-size: 17px; }
+  .batch-stock-grid { gap: 10px; }
+  .batch-stock-grid dt { font-size: 10px; }
+  .batch-stock-grid dd { font-size: 24px; }
+  .batch-detail-page .batch-claim-grid { margin-top: 14px; }
+  .batch-detail-page .batch-claim-grid dd { font-size: 13px; }
+  .batch-detail-page .batch-claim-grid dt { font-size: 10px; }
+  .batch-parties { margin-top: 20px; }
+  .batch-detail-page .batch-participant-row { padding: 10px; gap: 10px; }
+  .batch-detail-page .participant-avatar { width: 38px; height: 38px; }
+  .batch-participant-identity > strong { font-size: 13px; }
+  .batch-participant-identity .participant-address { font-size: 12px; }
+  .batch-action-panel { padding: 22px 19px; }
+  .batch-action-panel h2 { font-size: 24px; }
+  .batch-action-panel > p { font-size: 13px; }
+  .batch-payout-block { grid-template-columns: minmax(0, 1fr) 100px; padding-inline-start: 13px; }
+  .batch-payout-block > img { width: 100px; height: 120px; }
+  .batch-payout-value > strong { font-size: 25px; }
+  .batch-payout-value > span { font-size: 11px; }
+  .batch-action-note, .batch-action-panel .action-agreement [data-slot="label"] { font-size: 12px; }
+  .batch-sync-panel { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 13px; padding: 18px 14px; }
+  .batch-sync-panel .sync-controls { display: block; }
+  .batch-sync-panel .sync-controls > div { justify-content: flex-start; }
+  .batch-sync-panel .sync-controls > div button:last-child { font-size: 12px; }
+  .batch-sync-panel .sync-controls p { font-size: 12px; }
+  .batch-sync-range { gap: 15px; padding-top: 14px; }
+  .batch-sync-range > div:first-child { font-size: 11px; line-height: 1.7; }
+  .batch-sync-range .sync-range-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 9px; }
+  .batch-sync-range button { font-size: 11px; justify-content: center; }
+  .batch-account-page .account-tabs { gap: 8px; }
+  .batch-account-page .account-tabs > button { font-size: 12px; padding-inline: 3px; gap: 5px; }
+  .batch-account-page .mobile-order-top { gap: 7px; }
+  .batch-account-page .mobile-order-top .order-status { font-size: 10px; }
+  .batch-account-page .account-bottom-note > p { font-size: 11px; }
+  .batch-guide-page .guide-timeline li { min-height: 89px; }
+  .batch-guide-page .guide-timeline p { font-size: 12px; line-height: 1.7; }
+  .batch-guide-page .guide-timeline h2 { font-size: 16px; }
+  .batch-guide-page .guide-step-icon { width: 36px; height: 36px; }
+  .batch-guide-page .guide-mascots { max-height: 260px; }
+  .batch-guide-page .guide-faq { order: 4; }}
+@media (prefers-reduced-motion: reduce) { .batch-page * { scroll-behavior: auto; } }
+
+.batch-related-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.batch-related-heading > a { flex-shrink: 0; }
+.batch-related .recent-row { padding-block: 11px; }
+.batch-related .field-hint { margin-top: 6px; }
+.batch-sync-blocks { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 9px; color: #95ad9f; font-size: 11px; line-height: 1.7; }
+.batch-sync-blocks strong { color: #dcece0; font-variant-numeric: tabular-nums; }
+.batch-sync-panel .sync-controls > div { flex-wrap: wrap; }
+.batch-sync-panel .sync-controls .sync-range-actions { gap: 8px; margin-top: 6px; }
+.batch-sync-panel .sync-controls > div > button { min-height: 39px; font-size: 13px; }
+.batch-account-page .order-table th { font-size: 14px; }
+.batch-account-page .order-table td { font-size: 14px; }
+.batch-account-page .table-id > a { font-size: 15px; }
+.batch-account-page .row-actions > a, .batch-account-page .row-actions > button { min-height: 36px; }
+@media (max-width:760px) {
+  .batch-sync-panel .sync-controls .sync-range-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .batch-sync-panel .sync-controls .sync-range-actions > button { font-size: 11px; }
+  .batch-sync-panel .sync-controls > div { gap: 8px; }
+  .batch-sync-blocks { font-size: 10px; }
+  .batch-related-heading h2 { font-size: 16px; }
+}
+
+@media (min-width: 1101px) {
+  .batch-purchase-detail .batch-unit-grid, .batch-purchase-detail .batch-total-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .batch-page .batch-unit-grid dt, .batch-page .batch-total-grid dt { font-size: 13px; }
+  .batch-account-page .order-table td { font-size: 15px; }
+  .batch-account-page .order-table th { font-size: 14px; }
+}
+
+@media (min-width: 1101px) {
+  .batch-page h1 { font-size: 44px; }
+  .batch-create-page .form-section-title h2 { font-size: 20px; }
+  .batch-amount-fields [data-slot="label"] { font-size: 16px; }
+  .batch-amount-fields input { font-size: 18px; }
+  .batch-page .batch-unit-grid dt, .batch-page .batch-total-grid dt { font-size: 14px; }
+  .batch-page .batch-unit-grid dd, .batch-page .batch-total-grid dd { font-size: 19px; }
+  .batch-payout-value > strong { font-size: 31px; }
+  .batch-payout-value > span { font-size: 14px; }
+  .batch-stock-grid dt { font-size: 14px; }
+  .batch-account-page .order-table td { font-size: 16px; }
+  .batch-sync-panel .sync-controls > p { font-size: 14px; }
+}
+
+.batch-page { --ui-primary: #1ab98f; }
+.batch-query-page button[type="submit"], .batch-home .hero-actions > a:first-child { background: #16b88a; color: #f3fff9; }
+.batch-related { margin-top: 20px; padding-top: 16px; }
+.batch-related-heading > a { min-height: 28px; font-size: 12px; }
+.batch-related .recent-row { padding-block: 9px; }
+.batch-detail-page .batch-parties { margin-top: 14px; }
+.batch-unit-grid, .batch-total-grid { padding-block: 17px; }
+.batch-guide-page .guide-mascots { max-height: 270px; object-fit: contain; }
+@media (min-width:761px) { .batch-guide-page .guide-timeline li { padding: 8px 0 16px; gap: 22px; } }
+
+@media (min-width: 761px) {
+  .batch-home .hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0c1110 0%, #0c1110 25%, #0c1110b3 39%, transparent 65%); }
+  .batch-guide-page .guide-timeline h2 { font-size: 21px; }
+  .batch-guide-page .guide-timeline p { font-size: 16px; line-height: 1.75; }
+}
+
+/* Keep batch pages on the same public page rhythm as the bilateral flow. */
+.batch-page { width: min(1280px, calc(100% - 104px)); }
+.batch-page h1 { font-size: 38px; line-height: 1.35; letter-spacing: -.9px; }
+.batch-create-page .create-layout { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 50px; }
+.batch-create-page #batch-create-form { grid-template-columns: minmax(165px, max-content) minmax(0, 1fr); column-gap: 15px; }
+.batch-create-page .form-section { padding: 28px 0; }
+.batch-create-page .form-section-title { gap: 15px; padding-top: 4px; }
+.batch-create-page .form-section-title h2 { font-size: 19px; }
+.batch-create-page .form-section-body { padding-inline-start: 0; }
+.batch-funding-preview { padding: 28px; border-radius: 14px; }
+.batch-funding-preview h2 { margin-bottom: 28px; }
+.batch-funding-preview dl > div { margin: 19px 0; font-size: 16px; }
+.batch-detail-page .order-detail-layout { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 22px; }
+.batch-detail-page .order-information { padding: 24px; }
+.batch-action-panel { padding: 27px; border: 1px solid #2f593e; border-radius: 12px; }
+.batch-lifecycle { margin: 36px 0 32px; padding: 0 18px; }
+.batch-account-page .sync-panel { grid-template-columns: 65px minmax(220px, 1fr) minmax(260px, 1.4fr); gap: 25px; padding: 25px; }
+.batch-account-page .order-table th { font-size: 13px; }
+.batch-account-page .order-table td { font-size: 13px; padding-block: 13px; }
+.batch-guide-page .guide-timeline li { min-height: 0; padding: 12px 0 20px; gap: 18px; }
+.batch-guide-page .guide-timeline h2 { font-size: 20px; }
+.batch-guide-page .guide-timeline p { font-size: 14px; line-height: 1.8; }
+.batch-guide-page .guide-mascots { width: calc(100% + 40px); max-height: none; margin: -45px -20px 0; }
+
+@media (max-width: 1100px) {
+  .batch-create-page .create-layout { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 25px; }
+  .batch-create-page #batch-create-form { grid-template-columns: minmax(130px, max-content) minmax(0, 1fr); column-gap: 12px; }
+  .batch-detail-page .order-detail-layout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
+  .batch-account-page .sync-panel { grid-template-columns: 45px minmax(220px, 1fr) minmax(250px, 1.3fr); gap: 16px; padding: 20px; }
+}
+
+@media (max-width: 760px) {
+  .batch-page { width: calc(100% - 40px); }
+  .batch-page h1 { font-size: 29px; letter-spacing: -.7px; }
+  .batch-create-page .create-layout { display: flex; flex-direction: column; gap: 22px; }
+  .batch-create-page #batch-create-form { display: block; }
+  .batch-create-page .form-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 0; }
+  .batch-create-page .form-section-title { gap: 12px; padding: 0; }
+  .batch-create-page .form-section-title > span { width: 24px; height: 24px; font-size: 12px; }
+  .batch-create-page .form-section-title h2 { font-size: 16px; }
+  .batch-create-page .form-section-body { padding-inline-start: 36px; }
+  .batch-funding-preview { padding: 23px 20px; }
+  .batch-detail-page .order-detail-layout { display: flex; flex-direction: column; gap: 12px; }
+  .batch-detail-page .order-information { display: contents; }
+  .batch-detail-page .order-funds, .batch-detail-page .batch-parties { width: 100%; padding: 15px 12px; border: 1px solid #2e4033; border-radius: 10px; }
+  .batch-detail-page .order-funds { order: 1; }
+  .batch-detail-page .batch-parties { order: 2; }
+  .batch-detail-page .batch-action-panel { order: 3; padding: 18px 14px; }
+  .batch-detail-page .order-title-row h1 { font-size: 27px; }
+  .batch-lifecycle { margin: 24px 0 16px; padding: 0; }
+  .batch-account-page .sync-panel { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 16px 12px; }
+  .batch-guide-page .guide-timeline li { min-height: 0; padding: 12px 0 20px; gap: 18px; }
+  .batch-guide-page .guide-timeline h2 { font-size: 20px; }
+  .batch-guide-page .guide-timeline p { font-size: 14px; line-height: 1.8; }
+  .batch-guide-page .guide-mascots { width: 100%; max-height: 250px; margin: -5px 0; }
+}
+/* Shared form and query controls use the batch visual measurements everywhere. */
+.create-page .form-section-body [data-slot="label"] { font-size: 16px; line-height: 1.5; }
+.create-page .amount-fields input { min-height: 50px; font-size: 18px; }
+.query-page .query-form > button { background: #16b88a; color: #f3fff9; }
+.query-page .query-form > button:hover:not(:disabled) { background: #24c99b; }
+.batch-account-page .batch-sync-panel + .batch-sync-range-panel { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .create-page .form-section-body [data-slot="label"] { font-size: 12px; }
+  .create-page .amount-fields input { min-height: 40px; font-size: 14px; }
+  .batch-account-page .batch-sync-panel + .batch-sync-range-panel { margin-top: 14px; }
+}.batch-account-page .batch-sync-panel .sync-controls > p { font-size: 13px; }
+.batch-account-page .batch-sync-panel .sync-controls > small { font-size: 12px; }
+@media (max-width: 760px) {
+  .batch-account-page .batch-sync-panel .sync-controls > p { font-size: 13px; }
+  .batch-account-page .batch-sync-panel .sync-controls > small { font-size: 12px; }
+}@media (max-width: 760px) {
+  .batch-account-page .batch-sync-panel .sync-controls { display: contents; }
+  .batch-account-page .batch-sync-panel .sync-controls > div button { font-size: 12px; min-height: 44px; }
+}@media (max-width: 760px) {
+  .batch-account-page .batch-sync-panel .sync-controls > p { font-size: 11px; line-height: 1.6; }
+}.create-page .form-section-title h2 { line-height: 1.5; }
+@media (max-width: 760px) {
+  .create-page .amount-fields input { min-height: 44px; font-size: 16px; }
+}.funding-preview h2 { font-size: 23px; }
+.account-page .sync-controls > div > button { min-height: 44px; }
+.batch-account-page .batch-sync-panel .sync-controls > div > button { min-height: 44px; }
+@media (max-width: 760px) {
+  .funding-preview h2 { font-size: 23px; }
+  .account-page .sync-controls > div > button { min-height: 44px; }
+  .batch-account-page .batch-sync-panel .sync-controls > div > button { min-height: 44px; }
+}@media (max-width: 760px) {
+  .batch-guide-page .guide-timeline li { gap: 12px; padding: 6px 0 9px; }
+  .batch-guide-page .guide-step-icon { width: 33px; height: 33px; font-size: 17px; }
+  .batch-guide-page .guide-number { width: 27px; height: 27px; font-size: 11px; }
+  .batch-guide-page .guide-timeline h2 { font-size: 15px; line-height: 1.4; margin-bottom: 3px; }
+  .batch-guide-page .guide-timeline p { font-size: 11px; line-height: 1.5; }
+}.account-tab-label-short { display: none; }
+.account-page .sync-controls > div > button:first-child { min-width: 110px; justify-content: center; }
+.batch-account-page .account-tabs > button > .account-tab-label-full { color: inherit; }
+.business-mode-icon:not(.is-batch) { color: #63e6ba; background: #164b3d; }
+@media (max-width: 760px) {
+  .batch-query-page .batch-entity-tabs > button { min-height: 49px; font-size: 14px; }
+  .batch-account-page .account-tabs { gap: 6px; }
+  .batch-account-page .account-tabs > button { flex: 1 1 0; justify-content: center; min-width: 0; white-space: nowrap; font-size: 13px; }
+  .batch-account-page .account-tabs > button > .account-tab-label-full { display: none; }
+  .batch-account-page .account-tabs > button > .account-tab-label-short { display: inline; color: inherit; }
+  .batch-account-page .account-tabs > button > span:last-child { flex: 0 0 auto; }
+  .batch-account-page .batch-sync-panel .sync-controls > div { justify-content: end; }
+}.guide-create-cta { width: 100%; justify-content: center; min-height: 48px; background: #16b88a; color: #f3fff9; }
+.guide-create-cta:hover:not(:disabled) { background: #24c99b; }
+@media (max-width: 760px) {
+  .account-page .sync-controls > div button:last-child { font-size: 0; }
+  .account-page .sync-controls > div button:last-child .iconify { font-size: 15px; }
+}

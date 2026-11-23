@@ -5,6 +5,8 @@ import {
 } from '@nuxt/ui/locale'
 
 const { locale, locales } = useI18n()
+const route = useRoute()
+const business = useBusinessMode()
 // Keys must match app/config/locales.js exactly; a missing key falls back to English.
 const uiLocales = {
   en,
@@ -49,7 +51,7 @@ onMounted(() => {
 onBeforeUnmount(() => stopNotificationViewport())
 useHead(() => ({
   htmlAttrs: { ...localeHead.value.htmlAttrs },
-  link: localeLinks.value,
+  link: localeLinks.value.map(link => ({ ...link, href: link.href && business.isBatch.value && !business.isBatchRoute.value ? link.href.split('?')[0] + '?business=batch' : link.href })),
   meta: localeHead.value.meta,
 }))
 useSeoMeta({ ogSiteName: 'Pact Lock', ogType: 'website', themeColor: '#0c1110' })

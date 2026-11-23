@@ -75,6 +75,16 @@ test('public and wallet results are invalidated across connection changes; stale
   assert.equal(f.access.client().provider.type, 'public')
 })
 
+test('anonymous reads survive disconnected wallet initialization without a false session change', () => {
+  const f = fixture({ requiredChain: ref(80002) }), client = f.access.client(), key = f.access.key.value
+  f.session.value = { connected: false, address: '', chainId: null, revision: 1 }
+  assert.equal(f.access.key.value, key)
+  assert.doesNotThrow(() => client.guard())
+  f.connect(80002)
+  assert.notEqual(f.access.key.value, key)
+  assert.throws(() => client.guard(), { code: 'SESSION_CHANGED' })
+})
+
 test('account access still requires a connected wallet', () => {
   const f = fixture({ publicRead: false })
   assert.equal(f.access.reason.value, 'connect')
@@ -86,7 +96,7 @@ test('account access still requires a connected wallet', () => {
 test('new-order page skips anonymous balances and submission, then reads through the connected wallet', async t => {
   const f = fixture(), scope = effectScope(), prepare = []
   t.after(() => scope.stop())
-  const { descriptor } = parse(fs.readFileSync('app/pages/orders/new.vue', 'utf8'))
+  const { descriptor } = parse(fs.readFileSync('app/components/SingleOrderCreate.vue', 'utf8'))
   const source = descriptor.scriptSetup.content.replace(/^import .*$/gm, '').replaceAll('import.meta.client', 'true')
   const page = scope.run(() => vm.runInNewContext(source + '\n;({submit, balance, token})', {
     ref, reactive, computed, watch, MaxUint256, ZeroAddress, parseAmount, sameAddress, validAddress, formatAmount,
@@ -133,5 +143,5 @@ test('changed Vue templates compile and only account retains the wallet gate', (
     assert.deepEqual(compileTemplate({ source: descriptor.template.content, filename, id: filename }).errors, [])
     assert.equal(source.includes('<WalletGate'), false)
   }
-  assert.match(fs.readFileSync('app/pages/account.vue', 'utf8'), /<WalletGate>/)
+  assert.match(fs.readFileSync('app/components/SingleAccount.vue', 'utf8'), /<WalletGate>/)
 })

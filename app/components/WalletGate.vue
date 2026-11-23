@@ -1,8 +1,8 @@
 <script setup>
-const props = defineProps({ chainId: { type: [Number, String], default: null } })
+const props = defineProps({ chainId: { type: [Number, String], default: null }, contractKind: { type: String, default: 'single' } })
 const { t } = useI18n()
 const localePath = useLocalePath()
-const access = useDapp(() => props.chainId)
+const access = useDapp(() => props.chainId, { contractKind: () => props.contractKind })
 const feedback = useAppFeedback()
 const { ready, reason, network } = access
 const working = ref(false)

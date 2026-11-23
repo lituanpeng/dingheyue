@@ -5,6 +5,7 @@ const props = defineProps({ inDrawer: Boolean })
 const emit = defineEmits(['manage-wallet'])
 const { t } = useI18n()
 const localePath = useLocalePath()
+const business = useBusinessMode()
 const wallet = useWalletSession()
 const feedback = useAppFeedback()
 const copied = ref(false)
@@ -14,7 +15,7 @@ function manageWallet() {
   else wallet.connect().catch(feedback.notify)
 }
 const menu = computed(() => [
-  [{ label: t('nav.account'), icon: 'i-pact-user-circle', to: localePath('/account') }],
+  [{ label: t('nav.account'), icon: 'i-pact-user-circle', to: localePath(business.path('/account')) }],
   [
     { label: t('wallet.copy'), icon: copied.value ? 'i-pact-check' : 'i-pact-copy', onSelect: async () => {
       try { await copyText(wallet.address.value); copied.value = true; clearTimeout(timer); timer = setTimeout(() => { copied.value = false }, 1500) }

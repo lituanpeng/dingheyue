@@ -6,6 +6,7 @@ export function rpcErrorDetails(error) {
   const queue = [error], seen = new Set(), codes = [], statuses = [], messages = []
   while (queue.length && seen.size < 30) {
     const item = queue.shift()
+    if (typeof item === 'string') { messages.push(item); continue }
     if (!item || typeof item !== 'object' || seen.has(item)) continue
     seen.add(item)
     if (item.code != null) codes.push(item.code)
@@ -18,7 +19,7 @@ export function rpcErrorDetails(error) {
 export function retryable(error) {
   const { codes, statuses, message } = rpcErrorDetails(error)
   if (codes.some(code => Number(code) === 4001 || ['ACTION_REJECTED', 'ACCESS_REQUIRED', 'SESSION_CHANGED', 'UNSUPPORTED_NETWORK'].includes(code))) return false
-  return statuses.some(status => [429, 500, 502, 503, 504].includes(status)) || codes.some(code => ['TIMEOUT', 'NETWORK_ERROR'].includes(code)) || /rate.?limit|too many requests|temporar(?:y|ily)|timeout|429|502|503/i.test(message)
+  return statuses.some(status => [408, 429, 500, 502, 503, 504].includes(status)) || codes.some(code => ['TIMEOUT', 'NETWORK_ERROR'].includes(code)) || /rate.?limit|too many requests|temporar(?:y|ily)|timeout|no available upstreams|upstream(?:s)? .*?(?:unavailable|process)|service unavailable|408|429|502|503/i.test(message)
 }
 export class RpcQueue {
   constructor({ interval = 500, concurrency = 2, maxRetries = 3, sleep = wait } = {}) {
@@ -48,34 +49,37 @@ export class RpcQueue {
   }
 }
 const providers = new Map()
-class ThrottledProvider extends JsonRpcProvider {
-  constructor(network) {
-    super(network.rpcUrl, network.chainId, { staticNetwork: true, batchMaxCount: 1, cacheTimeout: 250 })
-    this.queue = new RpcQueue(network.rpcPolicy)
-    this.chainId = network.chainId
-    this.endpoint = network.rpcUrl
-    this.rpcScope = 'public:' + network.rpcUrl
+function createPublicProvider(network) {
+  class ThrottledProvider extends JsonRpcProvider {
+    constructor(network) {
+      super(network.rpcUrl, network.chainId, { staticNetwork: true, batchMaxCount: 1, cacheTimeout: 250 })
+      this.queue = new RpcQueue(network.rpcPolicy)
+      this.chainId = network.chainId
+      this.endpoint = network.rpcUrl
+      this.rpcScope = 'public:' + network.rpcUrl
+    }
+    async _send(payload) {
+      return this.queue.run(async () => {
+        let http
+        try {
+          http = await fetch(this.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) })
+        } catch (error) {
+          throw Object.assign(new Error(error.message), { code: error.name === 'TimeoutError' ? 'TIMEOUT' : 'NETWORK_ERROR' })
+        }
+        if (!http.ok) throw Object.assign(new Error('RPC HTTP ' + http.status), { status: http.status })
+        const body = await http.json()
+        const response = Array.isArray(body) ? body : [body]
+        const throttled = response.find(item => item.error && /limit|too many|temporar|no available upstreams|upstream(?:s)? .*?(?:unavailable|process)|service unavailable|429/i.test(item.error.message || ''))
+        if (throttled) throw Object.assign(new Error(throttled.error.message), { code: 'NETWORK_ERROR' })
+        return response
+      })
+    }
   }
-  async _send(payload) {
-    return this.queue.run(async () => {
-      let http
-      try {
-        http = await fetch(this.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15000) })
-      } catch (error) {
-        throw Object.assign(new Error(error.message), { code: error.name === 'TimeoutError' ? 'TIMEOUT' : 'NETWORK_ERROR' })
-      }
-      if (!http.ok) throw Object.assign(new Error('RPC HTTP ' + http.status), { status: http.status })
-      const body = await http.json()
-      const response = Array.isArray(body) ? body : [body]
-      const throttled = response.find(item => item.error && /limit|too many|temporar|429/i.test(item.error.message || ''))
-      if (throttled) throw Object.assign(new Error(throttled.error.message), { code: 'NETWORK_ERROR' })
-      return response
-    })
-  }
+  return new ThrottledProvider(network)
 }
 export function getReadProvider(network) {
   const key = network.chainId + ':' + network.rpcUrl
-  if (!providers.has(key)) providers.set(key, new ThrottledProvider(network))
+  if (!providers.has(key)) providers.set(key, createPublicProvider(network))
   return providers.get(key)
 }
 const walletProviders = new WeakMap()

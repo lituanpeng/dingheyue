@@ -37,6 +37,7 @@ async function fixture(t, latest = order()) {
     computed, watch, onScopeDispose, onMounted(fn) { fn() }, setTimeout: clock.set, clearTimeout: clock.clear, decodeError: error => error.code || 'RPC_ERROR', useAccountStore: () => store,
     namespace, readRecord, writeRecord, storageIsVolatile, indexedOrders, allFundsClaimed,
     loadIndex: async () => ({ logs: [{ orderId: id, type: 'created', blockNumber: 1, logIndex: 0 }] }),
+    clearIndex: async () => {}, scanOrders: async () => {}, setScanStart: async () => {},
     document,
   })
   const account = scope.run(() => useAccountOrders(access))

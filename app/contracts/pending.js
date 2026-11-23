@@ -1,6 +1,6 @@
 import { namespace, readRecord, updateRecord } from './storage.js'
 import { loadIndex, indexKey } from './indexer.js'
-import { pactInterface } from './client.js'
+import { getPactInterface } from './client.js'
 import { sameAddress } from '../utils/format.js'
 
 const pendingKey = (network, address) => namespace(network, address) + ':pending'
@@ -16,7 +16,7 @@ export async function indexOwnReceipt(network, address, receipt) {
   for (const log of receipt.logs) {
     if (!sameAddress(log.address, network.pactLock.address)) continue
     try {
-      const event = pactInterface.parseLog(log)
+      const event = getPactInterface().parseLog(log)
       if (event?.name === 'OrderCreated' && sameAddress(event.args.creator, address) || event?.name === 'OrderAccepted' && sameAddress(event.args.counterparty, address)) {
         records.push({ key: receipt.hash + ':' + log.index + ':' + receipt.blockHash, orderId: event.args.orderId, type: event.name === 'OrderCreated' ? 'created' : 'accepted', blockNumber: receipt.blockNumber, blockHash: receipt.blockHash, transactionHash: receipt.hash, logIndex: log.index, unfinalized: true })
       }
