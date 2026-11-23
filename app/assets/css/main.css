@@ -45,7 +45,7 @@ h1, h2, h3, p { margin: 0; }
 .desktop-nav a.active { color: #37cba0; }
 .desktop-nav a.active::after { content: ""; height: 2px; background: #26a17b; position: absolute; left: 0; right: 0; bottom: 16px; }
 .header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.business-trigger { white-space: nowrap; max-width: 190px; }
+.business-trigger { white-space: nowrap; width: max-content; max-width: 230px; padding-inline: 12px; }
 .business-mode-icon { width: 28px; height: 28px; padding: 6px; box-sizing: border-box; border-radius: 50%; color: #fff; background: #44564b; }
 .business-mode-icon.is-batch { background: #7c3aed; }
 .business-trigger > span:not(.iconify) { overflow: hidden; text-overflow: ellipsis; }
@@ -57,9 +57,17 @@ h1, h2, h3, p { margin: 0; }
 .batch-parties > div { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-block: 12px; }
 .batch-sync { padding: 22px; border: 1px solid var(--ui-border); border-radius: 12px; margin-block: 20px; }
 .batch-sync p { margin-top: 12px; color: var(--ui-text-muted); font-size: 13px; }
-@media (max-width: 1400px) {
-  .desktop-business, .desktop-nav, .desktop-language, .header-wallet-controls.is-connected { display: none; }
-  .site-header .mobile-menu-button { display: inline-flex; }
+@media (min-width: 1021px) and (max-width: 1439px) {
+  .desktop-nav, .desktop-language, .desktop-github { display: none; }
+  .desktop-business, .header-wallet-controls { display: block; }
+  .site-header .mobile-menu-button { display: inline-flex; font-size: 20px; padding: 6px; margin-left: 2px; }
+  .header-actions { gap: 7px; }
+  .business-trigger { width: 178px; max-width: 178px; padding-inline: 8px; gap: 6px; font-size: 12px; }
+  .business-mode-icon { width: 24px; height: 24px; padding: 5px; }
+  .network-trigger, .address-trigger { padding-inline: 8px; gap: 5px; font-size: 12px; }
+  .network-trigger { max-width: 132px; }
+  .address-trigger { max-width: 126px; }
+  .network-trigger > span:not(.iconify) { max-width: 78px; }
 }
 .header-actions .wallet-controls { flex-shrink: 0; }
 .desktop-github { padding-right: 12px; border-right: 1px solid var(--ui-border); }
@@ -504,6 +512,7 @@ h3 { font-size: 18px; font-weight: 600; }
   .guide-layout { gap: 25px; }
 }
 @media (max-width: 1020px) {
+  .desktop-business { display: none; }
   .header-wallet-controls.is-connected { display: none; }
   .header-inner { height: 100%; min-height: 0; }
   .desktop-nav, .desktop-language { display: none; }
@@ -745,8 +754,21 @@ h3 { font-size: 18px; font-weight: 600; }
   .guide-mascots { max-height: 250px; width: 100%; object-fit: contain; margin: -5px 0; }
   .guide-faq button { font-size: 13px; }
   .transaction-modal { width: calc(100% - 28px); }
-  .transaction-summary > div { font-size: 13px; gap: 12px; }
-  .transaction-summary .accent { font-size: 23px; }
+  .transaction-modal h2 { font-size: 18px; }
+  .transaction-modal [data-slot="description"] { font-size: 12px; }
+  .transaction-modal [class~="p-4"] { font-size: 12px; line-height: 1.5; }
+  .transaction-modal [class~="p-4"] .transaction-state { grid-template-columns: 40px auto; column-gap: 10px; padding-bottom: 16px; }
+  .transaction-modal [class~="p-4"] .transaction-state > .site-icon { width: 36px; height: 36px; }
+  .transaction-modal [class~="p-4"] .transaction-state h3 { font-size: 18px; }
+  .transaction-modal [class~="p-4"] .transaction-state p { font-size: 12px; line-height: 1.65; }
+  .transaction-modal [class~="p-4"] .transaction-progress { margin-bottom: 16px; }
+  .transaction-modal [class~="p-4"] .transaction-progress [data-slot="indicator"] { width: 30px; height: 30px; font-size: 11px; }
+  .transaction-modal [class~="p-4"] .transaction-progress [data-slot="icon"] { width: 13px; height: 13px; }
+  .transaction-modal [class~="p-4"] .transaction-progress [data-slot="title"] { font-size: 11px !important; line-height: 1.35; }
+  .transaction-summary > div { font-size: 12px; gap: 10px; padding-block: 8px; }
+  .transaction-summary .accent { font-size: 20px; }
+  .transaction-modal [class~="p-4"] > .notice { gap: 6px; padding: 9px 11px; font-size: 11px; line-height: 1.55; }
+  .transaction-modal [class~="p-4"] > .notice .site-icon { width: 14px; height: 14px; flex: 0 0 14px; }
   .transaction-actions > button { font-size: 13px; min-height: 44px; }
 }
 @media (max-width: 360px) {

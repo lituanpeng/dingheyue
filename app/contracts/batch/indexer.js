@@ -21,7 +21,7 @@ export function receiptRecords(logs, wallet, contractAddress, unfinalized = fals
       const event = getBatchInterface().parseLog(log), args = event?.args
       if (!['ListingCreated', 'PurchaseCreated'].includes(event?.name)) continue
       if (!sameAddress(args.payee, wallet) && !sameAddress(args.payer, wallet)) continue
-      records.push({ key: log.transactionHash + ':' + log.index + ':' + log.blockHash, event: event.name, id: String(args.purchaseId ?? args.listingId), listingId: String(args.listingId), payee: args.payee, payer: args.payer || '', quantity: String(args.quantity), blockNumber: log.blockNumber, blockHash: log.blockHash, logIndex: log.index, transactionHash: log.transactionHash, unfinalized })
+      records.push({ key: log.transactionHash + ':' + log.index + ':' + log.blockHash, event: event.name, id: String(args.purchaseId ?? args.listingId), listingId: String(args.listingId), payee: args.payee, payer: args.payer || '', quantity: String(args.quantity), blockNumber: log.blockNumber, blockHash: log.blockHash, logIndex: log.index, transactionHash: log.transactionHash, recordedAt: Date.now(), unfinalized })
     } catch {}
   }
   return records
@@ -31,14 +31,19 @@ export function batchRecords(index, wallet) {
   for (const log of index?.logs || []) {
     if (log.event === 'ListingCreated' || sameAddress(log.payee, wallet)) {
       const key = 'listing:' + log.listingId, old = records.get(key)
-      records.set(key, { ...old, key, id: log.listingId, entityKind: 'listing', seller: true, blockNumber: Math.max(old?.blockNumber || 0, log.blockNumber), unfinalized: Boolean(old?.unfinalized || log.unfinalized) })
+      records.set(key, { ...old, key, id: log.listingId, entityKind: 'listing', seller: true, blockNumber: Math.max(old?.blockNumber || 0, log.blockNumber), recordedAt: Math.max(old?.recordedAt || 0, log.recordedAt || 0), unfinalized: Boolean(old?.unfinalized || log.unfinalized) })
     }
     if (log.event === 'PurchaseCreated') {
       const key = 'purchase:' + log.id
-      records.set(key, { key, id: log.id, listingId: log.listingId, entityKind: 'purchase', buyer: sameAddress(log.payer, wallet), seller: sameAddress(log.payee, wallet), quantity: log.quantity, blockNumber: log.blockNumber, unfinalized: log.unfinalized })
+      records.set(key, { key, id: log.id, listingId: log.listingId, entityKind: 'purchase', buyer: sameAddress(log.payer, wallet), seller: sameAddress(log.payee, wallet), quantity: log.quantity, blockNumber: log.blockNumber, recordedAt: log.recordedAt || 0, unfinalized: log.unfinalized })
     }
   }
-  return [...records.values()].sort((a, b) => b.blockNumber - a.blockNumber || a.key.localeCompare(b.key))
+  const sorted = [...records.values()].sort((a, b) => {
+    const aPosition = Number(a.blockNumber) > 0 ? Number(a.blockNumber) : Number(a.recordedAt || 0)
+    const bPosition = Number(b.blockNumber) > 0 ? Number(b.blockNumber) : Number(b.recordedAt || 0)
+    return bPosition - aPosition || b.key.localeCompare(a.key)
+  })
+  return sorted.map(({ recordedAt, ...record }) => record)
 }
 export async function indexBatchReceipt(client, wallet, receipt) {
   const records = receiptRecords(receipt.logs, wallet, client.address, true)
@@ -46,6 +51,31 @@ export async function indexBatchReceipt(client, wallet, receipt) {
   await updateRecord(indexKey(client.network, wallet), saved => {
     const current = saved || emptyBatchIndex(client.network)
     return { ...current, logs: [...new Map([...current.logs, ...records].map(log => [log.key, log])).values()] }
+  })
+}
+// A detail link can identify a purchase before the account index is scanned.
+// Keep a local synthetic event so the account page can show the purchase immediately.
+export async function rememberBatchPurchase(network, wallet, record) {
+  if (!record?.id || !record?.listing || (!sameAddress(record.payer, wallet) && !sameAddress(record.listing.payee, wallet))) return
+  const id = String(record.id), summary = {
+    key: 'purchase:detail:' + id,
+    event: 'PurchaseCreated',
+    id,
+    listingId: String(record.listingId || record.listing.id || ''),
+    payee: record.listing.payee,
+    payer: record.payer,
+    quantity: String(record.quantity),
+    blockNumber: 0,
+    blockHash: null,
+    logIndex: 0,
+    transactionHash: '',
+    recordedAt: Date.now(),
+    unfinalized: false,
+  }
+  await updateRecord(indexKey(network, wallet), saved => {
+    const current = saved || emptyBatchIndex(network)
+    const logs = current.logs.filter(log => !(log.event === 'PurchaseCreated' && String(log.id) === id))
+    return { ...current, logs: [...logs, summary] }
   })
 }
 export async function setBatchStart(client, wallet, { startBlock, latest = false } = {}) {

@@ -12,4 +12,5 @@ test('all contract errors have bilingual feedback; nested token errors and rejec
  const data=iface.encodeErrorResult('ERC20InsufficientAllowance',['0x0000000000000000000000000000000000000001',0n,1n])
  assert.equal(decodeError({info:{error:{data}}}),'ERC20InsufficientAllowance')
  assert.equal(decodeError({code:4001,info:{error:{data}}}),'REJECTED')
+ assert.equal(decodeError({code:4100,message:'The requested account and/or method has not been authorized by the user.'}),'ACCESS_REQUIRED')
 })

@@ -31,7 +31,7 @@ async function saveRange() {
 }
 watch(access.key, () => { rangeOpen.value = false; clearOpen.value = false })
 const filtered = computed(() => orders.value.filter(record => tab.value === 'all' || record[tab.value]))
-const visible = computed(() => filtered.value.slice((page.value - 1) * 20, page.value * 20))
+const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
 const columns = computed(() => [
   { accessorKey: 'id', header: t('common.id') }, { accessorKey: 'roleLabel', header: t('account.role') },
   { accessorKey: 'participation', header: t('account.participation') }, { id: 'status', header: t('account.status') },
@@ -62,7 +62,7 @@ const progress = computed(() => {
   return total <= 0 ? 100 : Math.min(100, Math.max(0, (store.index.cursor - first) / total * 100))
 })
 watch(tab, () => { page.value = 1 })
-watch(() => filtered.value.length, () => { if ((page.value - 1) * 20 >= filtered.value.length) page.value = 1 })
+watch(() => filtered.value.length, () => { if ((page.value - 1) * 10 >= filtered.value.length) page.value = 1 })
 watch([access.key, access.ready, () => visible.value.map(record => record.id).join(',')], () => account.scheduleVisible(visible.value.map(record => record.id)), { immediate: true, flush: 'sync' })
 let visibleTimer
 function refreshVisible() {
@@ -155,7 +155,7 @@ usePactSeo('account', { privatePage: true })
           <div class="mobile-order-bottom"><small>{{ row.updated }}</small><UButton :to="orderLink(row.id)" color="neutral" variant="outline" trailing-icon="i-pact-arrow-right">{{ t(row.claimable ? 'account.viewClaim' : 'common.view') }}</UButton><UButton color="neutral" variant="outline" icon="i-pact-arrows-clockwise" :loading="store.refreshing[row.id]" :aria-label="t('order.refresh')" @click="refresh(row.id)" /></div>
         </article>
       </div>
-      <div class="account-pagination"><span>{{ t('account.count', { count: filtered.length }) }}</span><UPagination v-model:page="page" :items-per-page="20" :total="filtered.length" :ui="{ first: 'hidden', last: 'hidden' }" /></div>
+      <div class="account-pagination"><span>{{ t('account.count', { count: filtered.length }) }}</span><UPagination v-model:page="page" :items-per-page="10" :total="filtered.length" :ui="{ first: 'hidden', last: 'hidden' }" /></div>
       <div class="account-bottom-note"><img src="/images/pact/account-ledger.png" alt="" width="260" height="174" loading="lazy"><p>{{ t('account.indexHint') }}</p></div>
     </WalletGate>
     <UModal v-model:open="clearOpen" :title="t('account.clearTitle')" :description="t('account.clearDescription')" :dismissible="!store.settingRange"><template #footer><UButton color="neutral" variant="outline" :disabled="store.settingRange" @click="clearOpen = false">{{ t('common.back') }}</UButton><UButton color="error" :loading="store.settingRange" @click="clear">{{ t('account.clear') }}</UButton></template></UModal>

@@ -21,6 +21,17 @@ export function retryable(error) {
   if (codes.some(code => Number(code) === 4001 || ['ACTION_REJECTED', 'ACCESS_REQUIRED', 'SESSION_CHANGED', 'UNSUPPORTED_NETWORK'].includes(code))) return false
   return statuses.some(status => [408, 429, 500, 502, 503, 504].includes(status)) || codes.some(code => ['TIMEOUT', 'NETWORK_ERROR'].includes(code)) || /rate.?limit|too many requests|temporar(?:y|ily)|timeout|no available upstreams|upstream(?:s)? .*?(?:unavailable|process)|service unavailable|408|429|502|503/i.test(message)
 }
+export function isWalletAuthorizationError(error) {
+  const queue = [error], seen = new Set()
+  while (queue.length && seen.size < 24) {
+    const current = queue.shift()
+    if (!current || typeof current !== 'object' || seen.has(current)) continue
+    seen.add(current)
+    if (Number(current.code) === 4100 || /requested account|not been authorized/i.test(current.message || '')) return true
+    queue.push(current.cause, current.data, current.originalError, current.error)
+  }
+  return false
+}
 export class RpcQueue {
   constructor({ interval = 500, concurrency = 2, maxRetries = 3, sleep = wait } = {}) {
     this.interval = interval; this.concurrency = concurrency; this.maxRetries = maxRetries; this.sleep = sleep
@@ -85,7 +96,7 @@ export function getReadProvider(network) {
 const walletProviders = new WeakMap()
 const walletQueues = new WeakMap()
 let walletProviderId = 0
-export function getWalletReadProvider(network, ethereum, { scope = '', channel = 'business', guard = () => {} } = {}) {
+export function getWalletReadProvider(network, ethereum, { scope = '', channel = 'business', guard = () => {}, recoverAuthorization } = {}) {
   if (!ethereum || typeof ethereum.request !== 'function') throw appError('ACCESS_REQUIRED')
   guard()
   let chains = walletProviders.get(ethereum)
@@ -97,11 +108,27 @@ export function getWalletReadProvider(network, ethereum, { scope = '', channel =
   if (!queues) { queues = new Map(); walletQueues.set(ethereum, queues) }
   if (!queues.has(network.chainId)) queues.set(network.chainId, new RpcQueue(network.rpcPolicy))
   const queue = queues.get(network.chainId)
+  let recovery
+  const recover = typeof recoverAuthorization === 'function' ? async () => {
+    if (!recovery) recovery = Promise.resolve().then(recoverAuthorization).finally(() => { recovery = undefined })
+    return recovery
+  } : null
   const bridge = {
     request: payload => queue.run(async () => {
-      const result = await ethereum.request(payload)
-      guard()
-      return result
+      try {
+        const result = await ethereum.request(payload)
+        guard()
+        return result
+      } catch (error) {
+        // MetaMask may revoke the site permission while the wallet remains connected.
+        // Re-authorize once, then retry the original read or estimate request.
+        if (!recover || payload?.method === 'eth_requestAccounts' || !isWalletAuthorizationError(error)) throw error
+        await recover()
+        guard()
+        const result = await ethereum.request(payload)
+        guard()
+        return result
+      }
     }, guard),
   }
   const provider = new BrowserProvider(bridge, network.chainId, { cacheTimeout: 250 })

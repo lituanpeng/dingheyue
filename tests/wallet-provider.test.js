@@ -65,6 +65,20 @@ test('connected business reads, log scanning, receipts and preflight use the wal
   assert.ok(http[0].payload.params[0].data.startsWith(getPactInterface().getFunction('nextOrderNonce').selector))
 })
 
+test('wallet reads recover a revoked MetaMask authorization once and retry the request', async t => {
+  const calls = [], ethereum = { request: async ({ method }) => {
+    calls.push(method)
+    if (method === 'eth_call' && calls.filter(item => item === 'eth_call').length === 1) throw { code: 4100, message: 'The requested account or method has not been authorized by the user.' }
+    return method === 'eth_chainId' ? '0x13882' : '0x'
+  } }
+  let recoveries = 0
+  const provider = getWalletReadProvider(network, ethereum, { scope: 'reauthorize', recoverAuthorization: async () => { recoveries++; await ethereum.request({ method: 'eth_requestAccounts' }) } })
+  t.after(() => provider.destroy())
+  assert.equal(await provider.send('eth_call', [{ to: address, data: '0x' }, 'latest']), '0x')
+  assert.equal(recoveries, 1)
+  assert.deepEqual(calls, ['eth_chainId', 'eth_call', 'eth_requestAccounts', 'eth_call'])
+})
+
 test('explicit public clients query orders with the configured RPC and reuse cached results', async t => {
   const publicNetwork = { ...network, rpcUrl: network.rpcUrl + '/anonymous-orders' }
   const calls = [], originalFetch = globalThis.fetch
@@ -124,4 +138,20 @@ test('AppKit native balance display also uses the wallet instead of its default 
   assert.deepEqual(one, { balance: '1.0', symbol: 'POL' })
   assert.deepEqual(two, one)
   assert.equal(calls.filter(method => method === 'eth_getBalance').length, 1)
+})
+
+test('AppKit balance reads recover a revoked injected-wallet authorization', async t => {
+  let chainReads = 0
+  const calls = [], raw = { request: async ({ method }) => {
+    calls.push(method)
+    if (method === 'eth_chainId' && ++chainReads === 1) throw { code: 4100, message: 'The requested account or method has not been authorized by the user.' }
+    if (method === 'eth_requestAccounts') return [address]
+    if (method === 'eth_getBalance') return '0xde0b6b3a7640000'
+    return '0x13882'
+  } }
+  const adapter = new WalletEthersAdapter({ getProvider: () => raw })
+  adapter.getCaipNetworks = () => [{ id: 80002, caipNetworkId: 'eip155:80002', nativeCurrency: { decimals: 18, symbol: 'POL' } }]
+  t.after(() => { getWalletReadProvider(network, raw, { channel: 'appkit', scope: address.toLowerCase() }).destroy() })
+  assert.deepEqual(await adapter.getBalance({ address, chainId: 80002 }), { balance: '1.0', symbol: 'POL' })
+  assert.deepEqual(calls.slice(0, 3), ['eth_chainId', 'eth_requestAccounts', 'eth_chainId'])
 })

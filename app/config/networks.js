@@ -28,7 +28,7 @@ export const defaultNetworks = {
     feeMode: 'minimum',
     minPriorityFeeGwei: '25',
     name: 'Polygon Amoy',
-    rpcUrl: 'https://polygon-amoy.drpc.org',
+    rpcUrl: 'https://polygon-amoy-bor-rpc.publicnode.com',
     explorerUrl: 'https://amoy.polygonscan.com',
     nativeSymbol: 'POL',
     nativeDecimals: 18,

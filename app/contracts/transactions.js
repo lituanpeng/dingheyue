@@ -9,6 +9,18 @@ import { reviewBatch } from './batch/transactions.js'
 
 const target = client => client.address || client.network.pactLock.address
 
+function isWalletAuthorizationError(error) {
+  const queue = [error], seen = new Set()
+  while (queue.length && seen.size < 24) {
+    const current = queue.shift()
+    if (!current || typeof current !== 'object' || seen.has(current)) continue
+    seen.add(current)
+    if (Number(current.code) === 4100 || /requested account|not been authorized/i.test(current.message || '')) return true
+    queue.push(current.cause, current.data, current.originalError, current.error)
+  }
+  return false
+}
+
 export async function reviewTransaction(client, request, identity) {
   identity.assert()
   const { method, args = [] } = request
@@ -61,13 +73,29 @@ export async function prepareApproval(client, plan, identity, amount) {
 }
 export async function sendPrepared(client, plan, identity, getSigner) {
   identity.assert()
-  const signer = await getSigner()
+  let signer
+  try {
+    signer = await getSigner()
+  } catch (error) {
+    if (!isWalletAuthorizationError(error)) throw error
+    signer = await getSigner({ reauthorize: true })
+  }
   identity.assert()
   if (!sameAddress(await signer.getAddress(), identity.address) || Number((await signer.provider.getNetwork()).chainId) !== client.network.chainId) throw appError('SESSION_CHANGED')
   const fees = await transactionFees(client, identity.assert)
   identity.assert()
-  if (plan.approval) return new Contract(plan.asset, erc20Abi, signer).approve(target(client), plan.amount, { gasLimit: plan.gasLimit, ...fees })
-  return new Contract(target(client), client.abi || abi, signer)[plan.method](...plan.args, { value: plan.value, gasLimit: plan.gasLimit, ...fees })
+  const send = currentSigner => plan.approval
+    ? new Contract(plan.asset, erc20Abi, currentSigner).approve(target(client), plan.amount, { gasLimit: plan.gasLimit, ...fees })
+    : new Contract(target(client), client.abi || abi, currentSigner)[plan.method](...plan.args, { value: plan.value, gasLimit: plan.gasLimit, ...fees })
+  try {
+    return await send(signer)
+  } catch (error) {
+    if (!isWalletAuthorizationError(error)) throw error
+    const refreshedSigner = await getSigner({ reauthorize: true })
+    identity.assert()
+    if (!sameAddress(await refreshedSigner.getAddress(), identity.address) || Number((await refreshedSigner.provider.getNetwork()).chainId) !== client.network.chainId) throw appError('SESSION_CHANGED')
+    return await send(refreshedSigner)
+  }
 }
 export function orderIdFromReceipt(receipt, contractAddress) {
   for (const log of receipt.logs) {

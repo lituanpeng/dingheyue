@@ -1,7 +1,7 @@
 import { EthersAdapter } from '@reown/appkit-adapter-ethers'
 import { switchWalletNetwork } from './switchNetwork.js'
 import { formatUnits } from 'ethers'
-import { getWalletReadProvider } from '../../contracts/rpc.js'
+import { getWalletReadProvider, isWalletAuthorizationError } from '../../contracts/rpc.js'
 import { appError } from '../../contracts/errors.js'
 
 export class WalletEthersAdapter extends EthersAdapter {
@@ -55,11 +55,25 @@ export class WalletEthersAdapter extends EthersAdapter {
     const network = this.getCaipNetworks().find(item => String(item.id) === String(chainId))
     const raw = this.getSelectedProvider?.()
     if (!network || !raw || !address) throw appError('ACCESS_REQUIRED')
-    if (Number(await raw.request({ method: 'eth_chainId' })) !== Number(network.id)) throw appError('UNSUPPORTED_NETWORK')
+    const canReauthorize = this.getSelectedProviderType?.() !== 'WALLET_CONNECT'
+    const reauthorize = async () => {
+      const accounts = await raw.request({ method: 'eth_requestAccounts' })
+      if (!Array.isArray(accounts) || !accounts.some(item => String(item).toLowerCase() === String(address).toLowerCase())) throw appError('SESSION_CHANGED')
+    }
+    let walletChainId
+    try {
+      walletChainId = await raw.request({ method: 'eth_chainId' })
+    } catch (error) {
+      if (!canReauthorize || !isWalletAuthorizationError(error)) throw error
+      await reauthorize()
+      walletChainId = await raw.request({ method: 'eth_chainId' })
+    }
+    if (Number(walletChainId) !== Number(network.id)) throw appError('UNSUPPORTED_NETWORK')
     const key = network.caipNetworkId + ':' + address.toLowerCase()
     if (this.balancePromises[key]) return this.balancePromises[key]
     const provider = getWalletReadProvider({ chainId: Number(network.id), rpcPolicy: this.networkById(network.id)?.rpcPolicy }, raw, {
       channel: 'appkit', scope: address.toLowerCase(),
+      recoverAuthorization: canReauthorize ? reauthorize : undefined,
       guard: () => { if (this.getSelectedProvider?.() !== raw) throw appError('SESSION_CHANGED') },
     })
     this.balancePromises[key] = provider.getBalance(address).then(balance => ({

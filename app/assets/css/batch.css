@@ -68,7 +68,7 @@
 .batch-related { border-top: 1px solid #304237; padding-top: 22px; }
 .batch-related h2 { font-size: 20px; }
 .batch-related .recent-row { font-size: 13px; padding: 14px 0; }
-.batch-related > a:last-child { margin-top: 16px; }
+.batch-related > a { margin-top: 0; min-height: 43px; box-sizing: border-box; }
 .batch-action-panel { padding: 27px; background: var(--batch-panel); }
 .batch-action-panel h2 { font-size: 28px; line-height: 1.4; }
 .batch-action-panel > p { font-size: 14px; line-height: 1.9; }
@@ -82,7 +82,7 @@
 .batch-payout-value > strong { display: block; font-size: 28px; font-weight: 700; white-space: nowrap; overflow-x: auto; margin-top: 9px; font-variant-numeric: tabular-nums; }
 .batch-payout-value > small { display: block; color: #9dbba8; font-size: 11px; line-height: 1.7; margin-top: 10px; }
 .batch-payout-block > img { width: 125px; height: 140px; object-fit: contain; margin-block: -24px -16px; }
-.batch-seller-payout > div { display: flex; justify-content: space-between; gap: 12px; border-block: 1px solid #304237; padding: 17px 0; margin-top: 20px; font-size: 13px; }
+.batch-seller-payout > div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #304237; padding: 17px 0 0; margin-top: 20px; font-size: 13px; }
 .batch-seller-payout dt { color: #a9beb0; }
 .batch-seller-payout dd { margin: 0; white-space: nowrap; }
 .batch-action-panel .action-agreement { margin: 22px 0; }

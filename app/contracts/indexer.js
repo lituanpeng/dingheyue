@@ -29,13 +29,14 @@ export async function setScanStart(client, address, { startBlock, latest = false
 export function indexedOrders(index) {
   const orders = new Map()
   for (const log of [...index.logs].sort((a, b) => a.blockNumber - b.blockNumber || a.logIndex - b.logIndex)) {
-    const record = orders.get(log.orderId) || { id: log.orderId, created: false, accepted: false, blockNumber: log.blockNumber }
+    const record = orders.get(log.orderId) || { id: log.orderId, created: false, accepted: false, blockNumber: log.blockNumber, lastLogIndex: -1 }
     record[log.type] = true
     record.unfinalized ||= Boolean(log.unfinalized)
     record.blockNumber = Math.max(record.blockNumber, log.blockNumber)
+    if (Number(log.blockNumber) >= Number(record.blockNumber)) record.lastLogIndex = Math.max(record.lastLogIndex, Number(log.logIndex ?? -1))
     orders.set(log.orderId, record)
   }
-  return [...orders.values()].sort((a, b) => b.blockNumber - a.blockNumber)
+  return [...orders.values()].sort((a, b) => b.blockNumber - a.blockNumber || b.lastLogIndex - a.lastLogIndex || String(b.id).localeCompare(String(a.id))).map(({ lastLogIndex, ...record }) => record)
 }
 export async function scanOrders(client, address, { signal, onProgress = () => {}, initial } = {}) {
   const created = getPactInterface().getEvent('OrderCreated').topicHash

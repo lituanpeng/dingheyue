@@ -15,6 +15,7 @@ export function decodeError(error) {
     if (!value || typeof value !== 'object' || seen.has(value)) continue
     seen.add(value)
     if (known.has(value.code)) return value.code
+    if (Number(value.code) === 4100 || /requested account|not been authorized/i.test(value.message || '')) return 'ACCESS_REQUIRED'
     if (value.code === 4001 || value.code === 'ACTION_REJECTED') return 'REJECTED'
     if (value.code === 'INSUFFICIENT_FUNDS') return 'INSUFFICIENT_FUNDS'
     if (value.code === 'TRANSACTION_REPLACED' && value.cancelled) return 'REPLACED'

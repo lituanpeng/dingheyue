@@ -11,7 +11,7 @@ const scanFrom = computed(() => store.index?.scanFrom ?? access.deployment.value
 const inView = (row, key) => key === 'published' ? row.entityKind === 'listing' : row.entityKind === 'purchase' && row[key === 'bought' ? 'buyer' : 'seller']
 const counts = computed(() => Object.fromEntries(['published', 'bought', 'soldOrders'].map(key => [key, orders.value.filter(row => inView(row, key)).length])))
 const filtered = computed(() => orders.value.filter(row => inView(row, view.value)))
-const visible = computed(() => filtered.value.slice((page.value - 1) * 20, page.value * 20))
+const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
 const rows = computed(() => visible.value.map(row => ({ ...row, snapshot: store.snapshots[row.key] })))
 const progress = computed(() => { const first = scanFrom.value - 1, target = store.index?.target; return target == null ? 0 : target <= first ? 100 : Math.max(0, Math.min(100, (store.index.cursor - first) * 100 / (target - first))) })
 const columns = computed(() => [{ accessorKey: 'id', header: t('common.id') }, { id: 'status', header: t('account.status') }, { id: 'quantity', header: t('batch.quantity') }, { id: 'funds', header: t('order.funds') }, { id: 'updated', header: t('common.updated') }, { id: 'actions', header: t('account.operations') }])
@@ -25,7 +25,7 @@ function funds(row) {
 const link = row => localePath(batchPath(access.chainId.value, row.entityKind, row.id))
 const state = row => t(row.entityKind === 'listing' ? listingState(row.snapshot) : purchaseState(row.snapshot))
 watch(view, () => { page.value = 1 })
-watch(() => filtered.value.length, () => { if ((page.value - 1) * 20 >= filtered.value.length) page.value = 1 })
+watch(() => filtered.value.length, () => { if ((page.value - 1) * 10 >= filtered.value.length) page.value = 1 })
 watch([access.key, access.ready, () => visible.value.map(row => row.key).join(',')], () => account.scheduleVisible(visible.value.map(row => row.key)), { immediate: true, flush: 'sync' })
 watch(access.key, () => { clearOpen.value = false; rangeOpen.value = false; page.value = 1; checking.value = '' })
 async function refresh(row) { try { await account.refresh(row.key) } catch (error) { feedback.notify(error) } }
@@ -100,7 +100,7 @@ usePactSeo('account', { privatePage: true })
         <template #empty><EmptyState image="account-ledger" :title="t('account.emptyTitle')" :description="t('account.emptyDescription')" /></template>
       </UTable></div>
       <div class="account-mobile-list"><EmptyState v-if="!rows.length" image="account-ledger" :title="t('account.emptyTitle')" /><article v-for="row in rows" :key="row.key" class="mobile-order-row"><div class="mobile-order-top"><strong>{{ t('batch.' + row.entityKind) }} #{{ row.id }}</strong><CopyButton :value="row.id" /><BatchStatus :record="row.snapshot" :entity-kind="row.entityKind" /></div><p>{{ t('batch.quantity') }}: {{ row.snapshot?.quantity || row.quantity || '—' }}</p><p class="mobile-order-funding">{{ funds(row) }}</p><div class="mobile-order-bottom"><small>{{ row.snapshot ? new Date(row.snapshot.updatedAt).toLocaleTimeString() : '—' }}</small><UButton :to="link(row)" variant="outline" color="neutral" trailing-icon="i-pact-arrow-right">{{ t('common.view') }}</UButton><UButton icon="i-pact-arrows-clockwise" :aria-label="t('order.refresh')" :loading="store.refreshing[row.key]" variant="outline" color="neutral" @click="refresh(row)" /></div></article></div>
-      <div class="account-pagination"><span>{{ t('account.count', { count: filtered.length }) }}</span><UPagination v-model:page="page" :items-per-page="20" :total="filtered.length" :ui="{ first: 'hidden', last: 'hidden' }" /></div>
+      <div class="account-pagination"><span>{{ t('account.count', { count: filtered.length }) }}</span><UPagination v-model:page="page" :items-per-page="10" :total="filtered.length" :ui="{ first: 'hidden', last: 'hidden' }" /></div>
       <div class="account-bottom-note"><img src="/images/pact/account-ledger.png" alt="" width="270" height="180" loading="lazy"><p>{{ t('batch.cacheScope') }}</p></div>
     </WalletGate>
     <UModal v-model:open="clearOpen" :title="t('account.clearTitle')" :description="t('account.clearDescription')" :dismissible="!store.settingRange"><template #footer><UButton variant="outline" color="neutral" @click="clearOpen = false">{{ t('common.back') }}</UButton><UButton color="error" :loading="store.settingRange" @click="clear">{{ t('account.clear') }}</UButton></template></UModal>

@@ -62,7 +62,7 @@ test('unknown chain: send configured metadata and original RPC, then activate if
     chainId: '0x13882',
     chainName: 'Polygon Amoy',
     nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
-    rpcUrls: ['https://polygon-amoy.drpc.org'],
+    rpcUrls: [target.rpcUrls.default.http[0]],
     blockExplorerUrls: ['https://amoy.polygonscan.com'],
   }])
 })

@@ -25,8 +25,17 @@ export function useWalletSession() {
     if (!captured.connected || !raw) throw appError('ACCESS_REQUIRED')
     const network = networkById(captured.chainId)
     if (!network) throw appError('UNSUPPORTED_NETWORK')
+    const recoverAuthorization = async () => {
+      const current = session.value
+      if (!current.connected || current.revision !== captured.revision || current.chainId !== captured.chainId || current.address !== captured.address || getRawProvider() !== raw) throw appError('SESSION_CHANGED')
+      const accounts = await raw.request({ method: 'eth_requestAccounts' })
+      const authorized = Array.isArray(accounts) && accounts.some(account => String(account).toLowerCase() === captured.address.toLowerCase())
+      if (!authorized) throw appError('SESSION_CHANGED')
+    }
+    const providerType = app.$appKit.getWalletProviderType?.()
     return getWalletReadProvider(network, raw, {
       scope: captured.address.toLowerCase() + ':' + captured.revision,
+      recoverAuthorization: providerType === 'WALLET_CONNECT' ? undefined : recoverAuthorization,
       guard: () => {
         const current = session.value
         if (!current.connected) throw appError('ACCESS_REQUIRED')
@@ -61,18 +70,23 @@ export function useWalletSession() {
       })
     }
   }
-  async function getSigner() {
+  async function getSigner({ reauthorize = false } = {}) {
     const raw = getRawProvider()
     if (!raw || !session.value.connected) throw appError('ACCESS_REQUIRED')
     const { BrowserProvider } = await import('ethers')
+    const providerType = app.$appKit.getWalletProviderType?.()
+    const requestAccounts = async () => {
+      const accounts = await raw.request({ method: 'eth_requestAccounts' })
+      const authorized = Array.isArray(accounts) && accounts.some(account => String(account).toLowerCase() === session.value.address.toLowerCase())
+      if (!authorized) throw appError('SESSION_CHANGED')
+    }
+    if (reauthorize && providerType !== 'WALLET_CONNECT') await requestAccounts()
     const createSigner = () => new BrowserProvider(raw, 'any').getSigner(session.value.address)
     try {
       return await createSigner()
     } catch (error) {
-      if (app.$appKit.getWalletProviderType?.() === 'WALLET_CONNECT' || !isWalletAuthorizationError(error)) throw error
-      const accounts = await raw.request({ method: 'eth_requestAccounts' })
-      const authorized = Array.isArray(accounts) && accounts.some(account => String(account).toLowerCase() === session.value.address.toLowerCase())
-      if (!authorized) throw appError('SESSION_CHANGED')
+      if (providerType === 'WALLET_CONNECT' || !isWalletAuthorizationError(error)) throw error
+      await requestAccounts()
       return await createSigner()
     }
   }
