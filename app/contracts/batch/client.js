@@ -53,3 +53,7 @@ export async function readBatchListingCount(network, options = {}) {
   const client = createBatchClient(network, { provider: getReadProvider(network) })
   return cachedRead(`batch:${network.chainId}:${client.address.toLowerCase()}:listing-count`, async () => (await client.contract.listingCount()).toString(), options)
 }
+export async function readBatchPurchaseCount(network, options = {}) {
+  const client = createBatchClient(network, { provider: getReadProvider(network) })
+  return cachedRead(`batch:${network.chainId}:${client.address.toLowerCase()}:purchase-count`, async () => (await client.contract.purchaseCount()).toString(), options)
+}

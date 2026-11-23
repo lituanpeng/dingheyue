@@ -1,6 +1,6 @@
 <script setup>
 import { readCreatedOrderCount } from '~/contracts/client.js'
-import { readBatchListingCount } from '~/contracts/batch/client.js'
+import { readBatchPurchaseCount } from '~/contracts/batch/client.js'
 const props = defineProps({ batch: Boolean })
 const { networkById, defaultChainId } = usePactConfig()
 const { t } = useI18n()
@@ -26,7 +26,7 @@ async function loadCount(force = false) {
   if (!import.meta.client) return
   loading.value = true
   try {
-    const value = props.batch ? await readBatchListingCount(countNetwork.value, { force }) : await readCreatedOrderCount(countNetwork.value, { force })
+    const value = props.batch ? await readBatchPurchaseCount(countNetwork.value, { force }) : await readCreatedOrderCount(countNetwork.value, { force })
     if (id === request) count.value = value
   } catch { if (id === request) countError.value = true }
   finally { if (id === request) loading.value = false }
@@ -85,7 +85,7 @@ onBeforeUnmount(() => { request++; stopWalkthrough() })
           </div>
           <div class="home-stats"><div class="hero-stat" :aria-busy="loading">
             <div class="hero-stat-value"><strong>{{ count === null ? (countError ? '-' : '…') : BigInt(count).toLocaleString() }}</strong><UButton v-if="countError" class="hero-stat-refresh" color="neutral" variant="ghost" icon="i-pact-arrows-clockwise" :aria-label="t('home.countError')" @click="loadCount(true)" /></div>
-            <div><span>{{ t('home.count') }}</span><small>{{ countNetwork?.name || 'Polygon Amoy' }} <template v-if="countNetwork?.testnet ?? true">{{ t('common.testnet') }}</template></small></div>
+            <div><span>{{ t(props.batch ? 'batch.purchaseCount' : 'home.count') }}</span><small>{{ countNetwork?.name || 'Polygon Amoy' }} <template v-if="countNetwork?.testnet ?? true">{{ t('common.testnet') }}</template></small></div>
           </div></div>
         </div>
         <div class="hero-art">
