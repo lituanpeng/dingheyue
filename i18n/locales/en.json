@@ -557,7 +557,7 @@
     "claim": "Claim buyer deposit",
     "claimBatch": "Claim settled proceeds",
     "claimListingRefund": "Claim unsold deposits",
-    "units": "units",
+    "units": "Units",
     "buyFunding": "Buyer funding per unit",
     "initialFunding": "Initial seller funding",
     "sellerBalance": "Seller claimable balance",

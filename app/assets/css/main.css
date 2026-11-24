@@ -68,6 +68,7 @@ h1, h2, h3, p { margin: 0; }
   .network-trigger { max-width: 132px; }
   .address-trigger { max-width: 126px; }
   .network-trigger > span:not(.iconify) { max-width: 78px; }
+  .query-form .network-trigger { max-width: none; width: 100%; }
 }
 .header-actions .wallet-controls { flex-shrink: 0; }
 .desktop-github { padding-right: 12px; border-right: 1px solid var(--ui-border); }
