@@ -1,0 +1,83 @@
+/* Bilateral-only choices, activation branches and order funding details. */
+.activation-branches { margin-top: 24px; }
+.activation-branches > div { display: flex; align-items: center; gap: 15px; padding: 17px 0; border-bottom: 1px solid #2c3c31; font-size: 15px; }
+.activation-branches .site-icon { color: #3bd3a7; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .flow-copy > .activation-branches { transition-delay: 1.25s; }
+}
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choice-row label { display: flex; align-items: center; gap: 11px; min-height: 50px; padding: 11px 14px; border: 1px solid #435447; border-radius: 8px; cursor: pointer; font-size: 16px; }
+.choice-row label.selected { border-color: #31c395; background: #112b1e99; }
+.choice-row input { accent-color: #2cca9b; width: 18px; height: 18px; flex-shrink: 0; }
+.designated-input { margin-top: 17px; }
+.designated-input input { min-height: 46px; font-size: 14px; }
+.amount-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.amount-fields input { padding-right: 45px; }
+.payout-preview { border-top: 1px solid #34463a; padding-top: 22px; margin-top: 28px; }
+.payout-preview h3 { font-size: 20px; }
+.order-chain { display: inline-flex; align-items: center; gap: 8px; margin-left: 15px; color: #abbcb0; }
+.order-chain img { border-radius: 50%; }
+.lifecycle.cancelled { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lifecycle.cancelled .lifecycle-dot, .lifecycle.cancelled > div::after { background: #2a302c; border-color: #48544b; }
+.order-money-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 35px; padding: 23px 0; margin-top: 18px; border-top: 1px solid #2e4033; border-bottom: 1px solid #2e4033; }
+.order-money-grid > div { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; min-width: 0; gap: 8px 16px; font-size: 15px; }
+.order-money-grid dt { color: #afbeb3; }
+.order-money-grid dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: normal; min-width: 0; max-width: 100%; overflow-x: auto; }
+.order-parties h2 { margin: 22px 0 18px; }
+.participant-row { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 120px; align-items: center; gap: 15px; padding: 16px 13px; border: 1px solid #34463a; border-radius: 9px; margin: 10px 0; }
+.participant-identity { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.participant-identity > div { min-width: 0; flex: 1; }
+.participant-identity > .site-icon { font-size: 28px; color: #bcd5c5; }
+.participant-identity strong { font-size: 14px; }
+.participant-funding { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.participant-funding small { font-size: 12px; color: #a2b4a7; }
+.participant-funding strong { font-size: 15px; font-weight: 500; }
+.confirmation-pill { justify-self: end; max-width: 100%; font-size: 11px; padding: 6px 10px; border-radius: 20px; background: #253029; color: #acb9b0; text-align: center; overflow-wrap: anywhere; }
+.confirmation-pill.confirmed { background: #153b29; color: #3bd0a0; }
+.designated-note { font-size: 12px; color: #b2bfb5; display: flex; align-items: center; margin-top: 16px; }
+.order-payout { margin-top: 30px; padding: 19px 16px; border: 1px solid #315f42; border-radius: 10px; position: relative; min-height: 110px; }
+.order-payout > span { color: #a7c3af; font-size: 14px; display: block; padding-right: 75px; }
+.order-payout strong { font-size: 29px; display: block; margin-top: 8px; font-weight: 650; overflow-wrap: anywhere; max-width: calc(100% - 80px); }
+.order-payout > img { position: absolute; right: -4px; top: -45px; width: 155px; height: 155px; object-fit: contain; }
+.order-action-panel > .order-boundary { border-top: 1px solid #36513e; padding-top: 20px; display: flex; gap: 9px; align-items: center; font-size: 13px; margin-top: 25px; }
+.guide-short-copy { display: none; }
+@media (max-width: 1240px) {
+  .choice-row label { font-size: 14px; padding: 10px; gap: 7px; }
+  .order-money-grid { gap: 17px; }
+  .order-money-grid > div { font-size: 13px; }
+  .participant-row { gap: 9px; padding: 12px 8px; }
+  .participant-identity > .site-icon { display: none; }
+  .confirmation-pill { font-size: 10px; }
+}
+@media (max-width: 760px) {
+  .activation-branches > div { gap: 9px; font-size: 12px; padding: 13px 0; }
+  .choice-row { gap: 10px; }
+  .choice-row label { font-size: 14px; min-height: 40px; padding: 8px 10px; gap: 8px; }
+  .amount-fields { grid-template-columns: 1fr; gap: 9px; }
+  .amount-fields > [data-slot="root"] { width: 100%; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; align-items: center; }
+  .amount-fields > [data-slot="root"] > :last-child { margin-top: 0; }
+  .amount-fields [data-slot="label"] { font-size: 12px; }
+  .order-chain { display: none; }
+  .lifecycle-intermediate:not(.current) .lifecycle-dot { width: 12px; height: 12px; margin: 5px 0; font-size: 8px; }
+  .lifecycle-intermediate .lifecycle-dot .site-icon { width: 8px; height: 8px; font-size: 8px; }
+  .order-parties { width: 100%; padding: 15px 12px; border: 1px solid #2e4033; border-radius: 10px; }
+  .order-parties { order: 2; }
+  .order-parties h2 { margin: 0 0 10px; }
+  .order-money-grid { gap: 12px; padding: 14px 0 0; margin-top: 12px; border-bottom: 0; }
+  .order-money-grid > div { flex-direction: column; gap: 5px; font-size: 11px; align-items: flex-start; }
+  .order-money-grid dt { min-width: 0; }
+  .order-money-grid dd { font-size: 14px; }
+  .participant-row { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) minmax(0, .85fr); padding: 9px 7px; gap: 7px; margin: 7px 0 0; }
+  .participant-identity { gap: 7px; }
+  .participant-identity strong { font-size: 12px; }
+  .participant-funding strong { font-size: 12px; }
+  .participant-funding small { font-size: 10px; }
+  .confirmation-pill { font-size: 9px; padding: 4px 5px; }
+  .order-action-panel .order-payout { margin-top: 22px; min-height: 90px; padding: 14px; }
+  .order-action-panel .order-payout strong { font-size: 26px; }
+  .order-action-panel .order-payout > img { width: 110px; height: 110px; top: -30px; }
+  .order-payout { min-height: 105px; margin-top: 25px; }
+  .order-payout > img { width: 115px; height: 115px; top: -29px; }
+  .guide-long-copy { display: none; }
+  .guide-short-copy { display: block; }
+}

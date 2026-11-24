@@ -40,9 +40,9 @@ usePactSeo('create')
 <template>
   <div class="page-shell create-page batch-page batch-create-page"><div class="create-layout">
     <div class="create-main"><div class="page-heading"><h1>{{ t('batch.createTitle') }}</h1><p>{{ t('batch.createDescription') }}</p></div>
-      <form id="batch-create-form" @submit.prevent="submit">
+      <form id="batch-create-form" class="order-create-form" @submit.prevent="submit">
         <section class="form-section"><div class="form-section-title"><span>1</span><h2>{{ t('create.asset') }}</h2></div><div class="form-section-body"><AssetPicker v-model="token" :access="access" /><p class="field-hint">{{ t('create.assetHelp') }}</p><p v-if="!token?.native" class="token-warning">{{ t('create.untrusted') }}</p><p v-if="balance !== null" class="field-hint">{{ t('common.balance') }}: {{ formatAmount(balance, token.decimals) }} {{ token.symbol }}</p></div></section>
-        <section class="form-section"><div class="form-section-title"><span>2</span><h2>{{ t('create.amounts') }}</h2></div><div class="form-section-body"><div class="batch-amount-fields">
+        <section class="form-section"><div class="form-section-title"><span>2</span><h2>{{ t('create.amounts') }}</h2></div><div class="form-section-body"><div class="batch-amount-fields amount-inputs">
           <UFormField :label="t('batch.quantity')"><UInput v-model="form.quantity" inputmode="numeric" class="w-full" placeholder="100"><template #trailing><span class="input-symbol">{{ t('batch.units') }}</span></template></UInput></UFormField>
           <UFormField v-for="key in ['payment', 'payerDeposit', 'payeeDeposit']" :key="key" :label="t('batch.' + ({ payment: 'price', payerDeposit: 'buyerDeposit', payeeDeposit: 'sellerDeposit' }[key]))"><UInput v-model="form[key]" inputmode="decimal" class="w-full" :placeholder="key === 'payment' ? '0.002' : '0.001'"><template #trailing><span class="input-symbol">{{ token?.symbol }}</span></template></UInput></UFormField>
         </div><p class="field-hint">{{ t('create.amountHint') }}</p></div></section>

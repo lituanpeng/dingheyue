@@ -67,7 +67,7 @@ usePactSeo('create')
       <div class="create-layout">
         <div class="create-main">
           <div class="page-heading"><h1>{{ t('create.title') }}</h1><p>{{ t('create.description') }}</p></div>
-          <form id="create-order-form" @submit.prevent="submit">
+          <form id="create-order-form" class="order-create-form" @submit.prevent="submit">
             <section class="form-section"><div class="form-section-title"><span>1</span><h2>{{ t('create.role') }}</h2></div><div class="form-section-body"><div class="choice-row">
               <label :class="{ selected: form.role === '0' }"><input v-model="form.role" type="radio" value="0">{{ t('common.payer') }}</label>
               <label :class="{ selected: form.role === '1' }"><input v-model="form.role" type="radio" value="1">{{ t('common.payee') }}</label>
@@ -80,7 +80,7 @@ usePactSeo('create')
             <section class="form-section"><div class="form-section-title"><span>3</span><h2>{{ t('create.asset') }}</h2></div><div class="form-section-body"><AssetPicker v-model="token" :access="access" /><p class="field-hint">{{ t('create.assetHelp') }}</p>
               <p v-if="!token?.native" class="token-warning">{{ t('create.untrusted') }}</p><p v-if="balance !== null" class="field-hint">{{ t('common.balance') }}: {{ formatAmount(balance, token.decimals) }} {{ token.symbol }}</p>
             </div></section>
-            <section class="form-section"><div class="form-section-title"><span>4</span><h2>{{ t('create.amounts') }}</h2></div><div class="form-section-body"><div class="amount-fields">
+            <section class="form-section"><div class="form-section-title"><span>4</span><h2>{{ t('create.amounts') }}</h2></div><div class="form-section-body"><div class="amount-fields amount-inputs">
               <UFormField v-for="key in ['payment', 'payerDeposit', 'payeeDeposit']" :key="key" :label="t('create.' + key)" :error="fieldError(key)">
                 <UInput v-model="form[key]" inputmode="decimal" :placeholder="key === 'payment' ? '100' : '20'" class="w-full" :aria-label="t('create.' + key)"><template #trailing><span class="input-symbol">{{ token?.symbol }}</span></template></UInput>
               </UFormField></div><p class="field-hint">{{ t('create.amountHint') }}</p></div></section>

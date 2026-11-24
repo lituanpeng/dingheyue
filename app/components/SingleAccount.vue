@@ -140,7 +140,7 @@ usePactSeo('account', { privatePage: true })
       </section>
       <div class="account-tabs" role="tablist" :aria-label="t('nav.account')"><button v-for="key in ['all', 'created', 'accepted']" :key="key" role="tab" :aria-selected="tab === key" :class="{ active: tab === key }" @click="tab = key">{{ t('account.' + key) }} <span>{{ key === 'all' ? orders.length : orders.filter(order => order[key]).length }}</span></button></div>
       <div class="account-table">
-        <UTable :data="rows" :columns="columns" :ui="{ root: 'order-table', th: 'text-sm', td: 'py-5' }">
+        <UTable :data="rows" :columns="columns" :ui="{ root: 'order-table' }">
           <template #id-cell="{ row }"><div class="table-id"><NuxtLink :to="orderLink(row.original.id)">{{ shortenOrderId(row.original.id) }}</NuxtLink><CopyButton :value="row.original.id" /></div></template>
           <template #status-cell="{ row }"><OrderStatus v-if="row.original.order" :state="row.original.order.state" :provisional="row.original.unfinalized" /><span v-else>—</span></template>
           <template #actions-cell="{ row }"><div class="row-actions"><UButton :to="orderLink(row.original.id)" color="neutral" variant="outline" size="sm" trailing-icon="i-pact-arrow-right">{{ t(row.original.claimable ? 'account.viewClaim' : 'common.view') }}</UButton><UButton color="neutral" variant="outline" size="sm" icon="i-pact-arrows-clockwise" :loading="store.refreshing[row.original.id]" :aria-label="t('order.refresh')" @click="refresh(row.original.id)" /></div></template>
