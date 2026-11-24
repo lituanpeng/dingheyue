@@ -1,6 +1,6 @@
 import { zeroPadValue } from 'ethers'
 import { getBatchInterface } from './client.js'
-import { namespace, readRecord, updateRecord, deleteRecord, deleteRecords } from '../storage.js'
+import { namespace, readRecord, writeRecord, updateRecord, deleteRecord, deleteRecords } from '../storage.js'
 import { readLogChunk } from '../logs.js'
 import { appError } from '../errors.js'
 import { sameAddress } from '../../utils/format.js'
@@ -38,6 +38,18 @@ export function batchRecords(index, wallet) {
       records.set(key, { key, id: log.id, listingId: log.listingId, entityKind: 'purchase', buyer: sameAddress(log.payer, wallet), seller: sameAddress(log.payee, wallet), quantity: log.quantity, blockNumber: log.blockNumber, recordedAt: log.recordedAt || 0, unfinalized: log.unfinalized })
     }
   }
+  for (const row of index?.discovered || []) {
+    if (row.entityKind === 'listing' && !sameAddress(row.payee, wallet)) continue
+    if (row.entityKind === 'purchase' && !sameAddress(row.payee, wallet) && !sameAddress(row.payer, wallet)) continue
+    if (sameAddress(row.payee, wallet)) {
+      const id = row.entityKind === 'listing' ? row.id : row.listingId, key = 'listing:' + id
+      if (!records.has(key)) records.set(key, { key, id, entityKind: 'listing', seller: true, blockNumber: 0, recordedAt: row.recordedAt, unfinalized: false })
+    }
+    if (row.entityKind === 'purchase') {
+      const key = 'purchase:' + row.id
+      if (!records.has(key)) records.set(key, { key, id: row.id, listingId: row.listingId, entityKind: 'purchase', buyer: sameAddress(row.payer, wallet), seller: sameAddress(row.payee, wallet), quantity: row.quantity, blockNumber: 0, recordedAt: row.recordedAt, unfinalized: false })
+    }
+  }
   const sorted = [...records.values()].sort((a, b) => {
     const aPosition = Number(a.blockNumber) > 0 ? Number(a.blockNumber) : Number(a.recordedAt || 0)
     const bPosition = Number(b.blockNumber) > 0 ? Number(b.blockNumber) : Number(b.recordedAt || 0)
@@ -53,29 +65,21 @@ export async function indexBatchReceipt(client, wallet, receipt) {
     return { ...current, logs: [...new Map([...current.logs, ...records].map(log => [log.key, log])).values()] }
   })
 }
-// A detail link can identify a purchase before the account index is scanned.
-// Keep a local synthetic event so the account page can show the purchase immediately.
-export async function rememberBatchPurchase(network, wallet, record) {
-  if (!record?.id || !record?.listing || (!sameAddress(record.payer, wallet) && !sameAddress(record.listing.payee, wallet))) return
-  const id = String(record.id), summary = {
-    key: 'purchase:detail:' + id,
-    event: 'PurchaseCreated',
-    id,
-    listingId: String(record.listingId || record.listing.id || ''),
-    payee: record.listing.payee,
-    payer: record.payer,
-    quantity: String(record.quantity),
-    blockNumber: 0,
-    blockHash: null,
-    logIndex: 0,
-    transactionHash: '',
-    recordedAt: Date.now(),
-    unfinalized: false,
+// Save only the current wallet's participation, without inventing chain logs.
+export async function rememberBatchRecord(network, wallet, record) {
+  const kind = record?.entityKind, payee = kind === 'listing' ? record.payee : record?.listing?.payee
+  if (!wallet || !record?.id || !['listing', 'purchase'].includes(kind)) return
+  if (!sameAddress(payee, wallet) && (kind !== 'purchase' || !sameAddress(record.payer, wallet))) return
+  const id = String(record.id), key = kind + ':' + id, summary = {
+    key, id, entityKind: kind, listingId: kind === 'listing' ? id : String(record.listingId),
+    payee, payer: kind === 'purchase' ? record.payer : '', quantity: String(record.quantity),
   }
+  await writeRecord(batchScope(network, wallet) + ':snapshot:' + key, record)
   await updateRecord(indexKey(network, wallet), saved => {
     const current = saved || emptyBatchIndex(network)
-    const logs = current.logs.filter(log => !(log.event === 'PurchaseCreated' && String(log.id) === id))
-    return { ...current, logs: [...logs, summary] }
+    const previous = (current.discovered || []).find(row => row.key === key)
+    const row = { ...summary, recordedAt: previous?.recordedAt || Date.now() }
+    return { ...current, discovered: [...(current.discovered || []).filter(row => row.key !== key), row] }
   })
 }
 export async function setBatchStart(client, wallet, { startBlock, latest = false } = {}) {

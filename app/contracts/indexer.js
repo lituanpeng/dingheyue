@@ -1,13 +1,28 @@
 import { zeroPadValue } from 'ethers'
 import { getPactInterface } from './client.js'
-import { namespace, readRecord, updateRecord, deleteRecord } from './storage.js'
+import { namespace, readRecord, writeRecord, updateRecord, deleteRecord } from './storage.js'
 import { appError } from './errors.js'
 import { readLogChunk } from './logs.js'
+import { sameAddress, isOrderId } from '../utils/format.js'
 
 export const indexKey = (network, address) => namespace(network, address) + ':index'
 export const emptyIndex = network => ({ scanFrom: network.pactLock.deploymentBlock, cursor: network.pactLock.deploymentBlock - 1, cursorHash: null, logs: [], target: null })
 export const loadIndex = async (network, address) => await readRecord(indexKey(network, address)) || emptyIndex(network)
 export const clearIndex = (network, address) => deleteRecord(indexKey(network, address))
+// Detail discoveries are separate from logs and never advance the scan checkpoint.
+export async function rememberSingleOrder(network, wallet, order) {
+  if (!wallet || !isOrderId(order?.id)) return
+  const created = sameAddress(order.creator, wallet), accepted = sameAddress(order.counterparty, wallet)
+  if (!created && !accepted) return
+  const id = order.id.toLowerCase()
+  await writeRecord(namespace(network, wallet) + ':snapshot:' + id, order)
+  await updateRecord(indexKey(network, wallet), saved => {
+    const current = saved || emptyIndex(network)
+    const previous = (current.discovered || []).find(row => row.id === id)
+    const row = { id, created, accepted, recordedAt: previous?.recordedAt || Date.now() }
+    return { ...current, discovered: [...(current.discovered || []).filter(row => row.id !== id), row] }
+  })
+}
 export async function setScanStart(client, address, { startBlock, latest = false } = {}) {
   const { network, provider, guard } = client
   guard()
@@ -29,14 +44,20 @@ export async function setScanStart(client, address, { startBlock, latest = false
 export function indexedOrders(index) {
   const orders = new Map()
   for (const log of [...index.logs].sort((a, b) => a.blockNumber - b.blockNumber || a.logIndex - b.logIndex)) {
-    const record = orders.get(log.orderId) || { id: log.orderId, created: false, accepted: false, blockNumber: log.blockNumber, lastLogIndex: -1 }
+    const id = log.orderId.toLowerCase()
+    const record = orders.get(id) || { id, created: false, accepted: false, blockNumber: log.blockNumber, lastLogIndex: -1 }
     record[log.type] = true
     record.unfinalized ||= Boolean(log.unfinalized)
     record.blockNumber = Math.max(record.blockNumber, log.blockNumber)
     if (Number(log.blockNumber) >= Number(record.blockNumber)) record.lastLogIndex = Math.max(record.lastLogIndex, Number(log.logIndex ?? -1))
-    orders.set(log.orderId, record)
+    orders.set(id, record)
   }
-  return [...orders.values()].sort((a, b) => b.blockNumber - a.blockNumber || b.lastLogIndex - a.lastLogIndex || String(b.id).localeCompare(String(a.id))).map(({ lastLogIndex, ...record }) => record)
+  for (const row of index.discovered || []) {
+    const existing = orders.get(row.id)
+    if (existing) { existing.created ||= row.created; existing.accepted ||= row.accepted }
+    else orders.set(row.id, { id: row.id, created: row.created, accepted: row.accepted, blockNumber: 0, lastLogIndex: -1, recordedAt: row.recordedAt })
+  }
+  return [...orders.values()].sort((a, b) => (b.recordedAt || b.blockNumber) - (a.recordedAt || a.blockNumber) || b.lastLogIndex - a.lastLogIndex || String(b.id).localeCompare(String(a.id))).map(({ lastLogIndex, recordedAt, ...record }) => record)
 }
 export async function scanOrders(client, address, { signal, onProgress = () => {}, initial } = {}) {
   const created = getPactInterface().getEvent('OrderCreated').topicHash

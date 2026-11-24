@@ -4,6 +4,7 @@ import { formatAmount, shortenAddress, shortenOrderId, isOrderId, sameAddress, v
 import { orderActions, claimable, roleOf, roleFunding } from '~/contracts/model.js'
 import { orderGuidance, participantStatus } from '~/contracts/presentation.js'
 import { orderSnapshotKey, readRecord, writeRecord } from '~/contracts/storage.js'
+import { rememberSingleOrder } from '~/contracts/indexer.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -42,21 +43,25 @@ async function load(force = false) {
   error.value = ''
   if (!access.ready.value || !import.meta.client) { order.value = null; loading.value = false; return }
   if (!isOrderId(orderId.value)) { error.value = t('errors.INVALID_ORDER_ID'); return }
+  const network = access.network.value, wallet = access.wallet.connected.value ? access.wallet.address.value : '', id = orderId.value
   loading.value = true
   try {
+    let result, cachedHit = false
     if (!force) {
-      const cached = await readRecord(orderSnapshotKey(access.network.value, orderId.value, 'single'))
+      const cached = await readRecord(orderSnapshotKey(network, id, 'single'))
       if (cached && Date.now() - Number(cached.updatedAt || 0) < 60000) {
         if (request !== generation) return
-        order.value = cached
-        await recent.remember(cached)
-        return
+        result = cached; cachedHit = true
       }
     }
-    const result = await access.client().getOrder(orderId.value, { force })
+    if (request !== generation) return
+    result ||= await access.client().getOrder(id, { force })
     if (request !== generation) return
     order.value = result
-    await writeRecord(orderSnapshotKey(access.network.value, orderId.value, 'single'), result)
+    if (!cachedHit) await writeRecord(orderSnapshotKey(network, id, 'single'), result)
+    if (request !== generation) return
+    if (wallet) await rememberSingleOrder(network, wallet, result)
+    if (request !== generation) return
     await recent.remember(result)
   } catch (cause) { if (request === generation) error.value = feedback.message(cause) }
   finally { if (request === generation) loading.value = false }

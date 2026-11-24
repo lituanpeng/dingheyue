@@ -3,7 +3,7 @@ import { ZeroAddress } from 'ethers'
 import { purchaseFunding, inventoryPercentage } from '~/contracts/batch/presentation.js'
 import { sameAddress, formatAmount, shortenAddress, validAddress } from '~/utils/format.js'
 import { batchPath, batchActions, listingState, purchaseState, positiveInteger, purchaseAmounts } from '~/contracts/batch/model.js'
-import { batchRecords, loadBatchIndex, rememberBatchPurchase, batchScope } from '~/contracts/batch/indexer.js'
+import { batchRecords, loadBatchIndex, rememberBatchRecord, batchScope } from '~/contracts/batch/indexer.js'
 import { orderSnapshotKey, readRecord, writeRecord } from '~/contracts/storage.js'
 const props = defineProps({ entityKind: { type: String, required: true } })
 const { t } = useI18n(), route = useRoute(), localePath = useLocalePath()
@@ -32,39 +32,41 @@ async function load(force = false) {
   const run = ++generation; error.value = ''; loading.value = false
   if (!import.meta.client || !access.ready.value) { record.value = null; return }
   try { positiveInteger(id.value) } catch { error.value = t('batch.numericId'); return }
+  const network = access.network.value, wallet = access.wallet.connected.value ? access.wallet.address.value : '', recordId = id.value, kind = props.entityKind
   loading.value = true
   try {
     let result, cachedHit = false
     if (!force) {
-      const cached = await readRecord(orderSnapshotKey(access.network.value, id.value, 'batch', props.entityKind))
+      const cached = await readRecord(orderSnapshotKey(network, recordId, 'batch', kind))
       if (cached && Date.now() - Number(cached.updatedAt || 0) < 60000) {
         if (run !== generation) return
         result = cached; cachedHit = true
       }
     }
-    result ||= await access.client().getRecord(props.entityKind, id.value, { force })
+    if (run !== generation) return
+    result ||= await access.client().getRecord(kind, recordId, { force })
     if (run !== generation) return
     record.value = result
-    if (!cachedHit) await writeRecord(orderSnapshotKey(access.network.value, id.value, 'batch', props.entityKind), result)
-    if (props.entityKind === 'purchase' && access.wallet.connected.value && (sameAddress(result.payer, access.wallet.address.value) || sameAddress(result.listing?.payee, access.wallet.address.value))) {
-      await rememberBatchPurchase(access.network.value, access.wallet.address.value, result)
-      await writeRecord(batchScope(access.network.value, access.wallet.address.value) + ':snapshot:purchase:' + id.value, result)
-    }
+    if (!cachedHit) await writeRecord(orderSnapshotKey(network, recordId, 'batch', kind), result)
+    if (run !== generation) return
+    if (wallet) await rememberBatchRecord(network, wallet, result)
+    if (run !== generation) return
     await recent.remember(result)
     if (run !== generation) return
-    if (access.wallet.connected.value && props.entityKind === 'listing') {
-      const index = await loadBatchIndex(access.network.value, access.wallet.address.value)
+    if (wallet && kind === 'listing') {
+      const index = await loadBatchIndex(network, wallet)
       if (run !== generation) return
-      const candidates = batchRecords(index, access.wallet.address.value).filter(row => row.entityKind === 'purchase' && row.listingId === id.value)
+      const candidates = batchRecords(index, wallet).filter(row => row.entityKind === 'purchase' && row.listingId === result.id)
       const snapshotEntries = await Promise.all(candidates.map(async row => {
         const [shared, scoped] = await Promise.all([
-          readRecord(orderSnapshotKey(access.network.value, row.id, 'batch', 'purchase')),
-          readRecord(batchScope(access.network.value, access.wallet.address.value) + ':snapshot:purchase:' + row.id),
+          readRecord(orderSnapshotKey(network, row.id, 'batch', 'purchase')),
+          readRecord(batchScope(network, wallet) + ':snapshot:purchase:' + row.id),
         ])
         return [row.key, [shared, scoped].filter(Boolean).sort((left, right) => Number(right.updatedAt || 0) - Number(left.updatedAt || 0))[0] || null]
       }))
+      if (run !== generation) return
       const snapshots = new Map(snapshotEntries)
-      const sellerPayoutClaimed = sameAddress(result.payee, access.wallet.address.value) && BigInt(result.claimable || '0') === 0n
+      const sellerPayoutClaimed = sameAddress(result.payee, wallet) && BigInt(result.claimable || '0') === 0n
       related.value = candidates.filter(row => {
         const purchase = snapshots.get(row.key)
         if (!purchase) return true

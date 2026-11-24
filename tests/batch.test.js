@@ -9,7 +9,7 @@ import { parseOrderLink } from '../app/contracts/links.js'
 import { createBatchClient, getBatchInterface } from '../app/contracts/batch/client.js'
 import { positiveInteger, batchPath, batchActions, listingState, purchaseAmounts } from '../app/contracts/batch/model.js'
 import { listingAmounts } from '../app/contracts/batch/validation.js'
-import { scanBatch, loadBatchIndex, batchRecords, setBatchStart, batchScope, indexBatchReceipt, clearBatchIndex, rememberBatchPurchase } from '../app/contracts/batch/indexer.js'
+import { scanBatch, loadBatchIndex, batchRecords, setBatchStart, batchScope, indexBatchReceipt, clearBatchIndex, rememberBatchRecord } from '../app/contracts/batch/indexer.js'
 import { rememberBatchPending, pendingBatchTransactions } from '../app/contracts/batch/pending.js'
 import { readRecord, writeRecord, namespace } from '../app/contracts/storage.js'
 import { prepareTransaction, prepareApproval, sendPrepared } from '../app/contracts/transactions.js'
@@ -52,12 +52,12 @@ test('funding, close-state inventory and role actions match the batch contract',
 })
 test('a purchase detail can add the current buyer or seller to the local account index', async () => {
   const network = { chainId: 654321, pactLockBatch: { address: seller, deploymentBlock: 1 } }
-  const purchase = { id: '8', listingId: '3', payer: buyer, quantity: '2', listing: { payee: seller } }
+  const purchase = { id: '8', entityKind: 'purchase', listingId: '3', payer: buyer, quantity: '2', listing: { payee: seller } }
   await clearBatchIndex(network, buyer)
-  await rememberBatchPurchase(network, buyer, purchase)
+  await rememberBatchRecord(network, buyer, purchase)
   assert.deepEqual(batchRecords(await loadBatchIndex(network, buyer), buyer), [{ key: 'purchase:8', id: '8', listingId: '3', entityKind: 'purchase', buyer: true, seller: false, quantity: '2', blockNumber: 0, unfinalized: false }])
   await clearBatchIndex(network, seller)
-  await rememberBatchPurchase(network, seller, purchase)
+  await rememberBatchRecord(network, seller, purchase)
   assert.equal(batchRecords(await loadBatchIndex(network, seller), seller)[0].seller, true)
   await clearBatchIndex(network, buyer); await clearBatchIndex(network, seller)
 })
