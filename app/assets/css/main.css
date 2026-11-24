@@ -393,12 +393,13 @@ h3 { font-size: 18px; font-weight: 600; }
 .account-table { border: 1px solid #3a4a3e; border-radius: 10px; overflow: hidden; }
 .order-table th { background: #18231c; font-weight: 500; color: #a6b8ac; font-size: 13px; }
 .order-table td { font-size: 13px; white-space: nowrap; }
+.account-page .order-table [data-slot="empty"] { padding-block: 13px; }
 .table-id { display: flex; align-items: center; gap: 8px; }
 .table-id > a { font-variant-numeric: tabular-nums; font-weight: 500; }
 .row-actions { display: flex; align-items: center; gap: 9px; }
 .account-pagination { display: flex; justify-content: space-between; align-items: center; padding-top: 17px; gap: 15px; font-size: 14px; color: #b3c3b8; }
-.account-bottom-note { display: flex; align-items: center; gap: 28px; margin-top: 5px; }
-.account-bottom-note > img { width: 270px; height: 180px; object-fit: contain; }
+.account-bottom-note { display: flex; align-items: center; gap: 28px; margin-top: 25px; min-height: 180px; }
+.account-bottom-note > img { width: 270px; height: 180px; object-fit: contain; flex-shrink: 0; }
 .account-bottom-note > p { border-left: 1px solid #3b4a40; padding-left: 27px; max-width: 600px; color: #a8bdaf; line-height: 1.8; font-size: 15px; }
 .account-mobile-list { display: none; }
 .pending-transactions { padding: 18px; border: 1px solid #60522c; background: #241f12; margin-top: 20px; border-radius: 8px; }
@@ -731,7 +732,7 @@ h3 { font-size: 18px; font-weight: 600; }
   .mobile-order-bottom > a, .mobile-order-bottom > button { min-height: 32px; font-size: 11px; }
   .account-pagination { font-size: 11px; gap: 8px; flex-wrap: wrap; }
   .account-wallet > span { display: none; }
-  .account-bottom-note { gap: 15px; margin-top: 18px; }
+  .account-bottom-note { gap: 15px; margin-top: 18px; min-height: 115px; }
   .account-bottom-note > img { width: 145px; height: 115px; margin-left: -15px; }
   .account-bottom-note > p { font-size: 11px; padding-left: 12px; line-height: 1.9; }
   .pending-row { flex-wrap: wrap; font-size: 11px; gap: 10px; }

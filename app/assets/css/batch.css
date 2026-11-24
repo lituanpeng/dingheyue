@@ -1,5 +1,5 @@
 /* Batch sales continues the established Pact Lock visual system. */
-.batch-page { width: min(1320px, calc(100% - 104px)); --batch-accent: #31d2a5; --batch-panel: #111e18; }
+.batch-page { --batch-accent: #31d2a5; --batch-panel: #111e18; }
 .batch-page h1 { font-size: 44px; letter-spacing: -1px; line-height: 1.2; }
 .batch-page .page-heading p { max-width: 65ch; line-height: 1.75; }
 .batch-page .create-submit, .batch-page .order-primary { background: #16b88a; color: #f4fffa; }
@@ -102,7 +102,6 @@
 .batch-account-page .account-tabs > button { min-width: 0; }
 .batch-account-page .account-tabs > button > span { color: #45cba3; font-variant-numeric: tabular-nums; }
 .batch-account-page .order-table td { padding-block: 18px; }
-.batch-account-page .account-bottom-note { margin-top: 25px; }
 .batch-guide-page .guide-timeline li { min-height: 100px; }
 .batch-guide-page .guide-timeline p { font-size: 14px; }
 .batch-guide-page .guide-mascots { width: 100%; margin: -10px 0 0; }
@@ -123,7 +122,6 @@
   .batch-sync-range { flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
-  .batch-page { width: calc(100% - 40px); }
   .batch-page h1 { font-size: 27px; letter-spacing: -.5px; }
   .batch-page .page-heading p { font-size: 13px; }
   #batch-create-form { display: block; }
@@ -259,7 +257,6 @@
 }
 
 /* Keep batch pages on the same public page rhythm as the bilateral flow. */
-.batch-page { width: min(1280px, calc(100% - 104px)); }
 .batch-page h1 { font-size: 38px; line-height: 1.35; letter-spacing: -.9px; }
 .batch-create-page .create-layout { grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 50px; }
 .batch-create-page #batch-create-form { grid-template-columns: minmax(165px, max-content) minmax(0, 1fr); column-gap: 15px; }
@@ -286,11 +283,13 @@
   .batch-create-page .create-layout { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 25px; }
   .batch-create-page #batch-create-form { grid-template-columns: minmax(130px, max-content) minmax(0, 1fr); column-gap: 12px; }
   .batch-detail-page .order-detail-layout { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); }
+}
+
+@media (min-width: 761px) and (max-width: 1240px) {
   .batch-account-page .sync-panel { grid-template-columns: 45px minmax(220px, 1fr) minmax(250px, 1.3fr); gap: 16px; padding: 20px; }
 }
 
 @media (max-width: 760px) {
-  .batch-page { width: calc(100% - 40px); }
   .batch-page h1 { font-size: 29px; letter-spacing: -.7px; }
   .batch-create-page .create-layout { display: flex; flex-direction: column; gap: 22px; }
   .batch-create-page #batch-create-form { display: block; }

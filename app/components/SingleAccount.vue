@@ -148,7 +148,7 @@ usePactSeo('account', { privatePage: true })
         </UTable>
       </div>
       <div class="account-mobile-list">
-        <EmptyState v-if="!rows.length" image="account-ledger" :title="t('account.emptyTitle')" :description="t('account.emptyDescription')" />
+        <EmptyState v-if="!rows.length" image="account-ledger" :title="t('account.emptyTitle')" />
         <article v-for="row in rows" :key="row.id" class="mobile-order-row">
           <div class="mobile-order-top"><strong>{{ shortenOrderId(row.id) }}</strong><CopyButton :value="row.id" /><OrderStatus v-if="row.order" :state="row.order.state" :provisional="row.unfinalized" /></div>
           <p>{{ row.roleLabel }} · {{ row.participation }}</p><p class="mobile-order-funding">{{ row.fundingLabel }}</p>
@@ -156,7 +156,7 @@ usePactSeo('account', { privatePage: true })
         </article>
       </div>
       <div class="account-pagination"><span>{{ t('account.count', { count: filtered.length }) }}</span><UPagination v-model:page="page" :items-per-page="10" :total="filtered.length" :ui="{ first: 'hidden', last: 'hidden' }" /></div>
-      <div class="account-bottom-note"><img src="/images/pact/account-ledger.png" alt="" width="260" height="174" loading="lazy"><p>{{ t('account.indexHint') }}</p></div>
+      <div class="account-bottom-note"><img src="/images/pact/account-ledger.png" alt="" width="270" height="180" loading="lazy"><p>{{ t('account.indexHint') }}</p></div>
     </WalletGate>
     <UModal v-model:open="clearOpen" :title="t('account.clearTitle')" :description="t('account.clearDescription')" :dismissible="!store.settingRange"><template #footer><UButton color="neutral" variant="outline" :disabled="store.settingRange" @click="clearOpen = false">{{ t('common.back') }}</UButton><UButton color="error" :loading="store.settingRange" @click="clear">{{ t('account.clear') }}</UButton></template></UModal>
     <UModal v-model:open="rangeOpen" :title="t(rangeMode === 'latest' ? 'account.skipTitle' : 'account.rangeTitle')" :description="t(rangeMode === 'latest' ? 'account.skipDescription' : 'account.rangeDescription')" :dismissible="!store.settingRange">
