@@ -15,8 +15,7 @@ export const defaultNetworks = {
       address: '0x4392EC2e28289398318C19003170856aAD883009',
       deploymentBlock: 96028171,
     },
-    // Mainnet placeholder: replace address and deploymentBlock before production use.
-    pactLockBatch: { enabled: true, address: '0x3609367Eb0Bfc394665AA3AE6c7f1893189f2427', deploymentBlock: 53339709 },
+    pactLockBatch: { enabled: true, address: '0x70037B3aF80EE4a4A2D6BB6d9DEB45f4C9Cca125', deploymentBlock: 97867538 },
     tokens: [
       { address: '0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359', name: 'USD Coin', symbol: 'USDC', decimals: 6, icon: '/icons/tokens/usdc.png' },
       { address: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F', name: 'USDT0', symbol: 'USDT0', decimals: 6, icon: '/icons/tokens/usdt0.png' },
